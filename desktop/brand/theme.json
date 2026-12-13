@@ -1,0 +1,8 @@
+{
+  "title": "Live 2D Nano",
+  "titlebarHeight": 36,
+  "themes": {
+    "light": { "window": "#F5F6F2", "surface": "#FFFFFF", "text": "#191B16", "muted": "#555B50", "line": "#D9DDD3", "accent": "#D4FF00", "on-accent": "#191B16", "selected": "#F0F8CB", "focus": "#475E00", "danger": "#B42318", "success": "#24643D" },
+    "dark": { "window": "#191B16", "surface": "#252822", "text": "#F5F6F2", "muted": "#BEC4B6", "line": "#494F42", "accent": "#D4FF00", "on-accent": "#191B16", "selected": "#333E23", "focus": "#D4FF00", "danger": "#FFA8A0", "success": "#9FE0B7" }
+  }
+}

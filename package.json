@@ -1,0 +1,122 @@
+{
+  "name": "nano-live2d-studio",
+  "version": "1.1.0",
+  "description": "Live 2D Nano — 2D avatar workbench and transparent desktop companion",
+  "author": "git-hubaobao",
+  "license": "MIT",
+  "homepage": "https://github.com/git-hubaobao/Live-2D-Nano",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/git-hubaobao/Live-2D-Nano.git"
+  },
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c magenta,cyan \"tsx watch server/index.ts\" \"vite\"",
+    "dev:api": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "desktop": "electron desktop/main.cjs",
+    "desktop:standalone": "npm run build:desktop:app && electron .",
+    "build:desktop:win": "npm run build:desktop:app && node scripts/build-win-folder.mjs",
+    "build:desktop:mac": "npm run build:desktop:app && electron-builder --mac --publish never",
+    "start": "tsx server/index.ts",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "deploy:cf": "vite build && wrangler deploy",
+    "dev:cf": "vite build && wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "build:desktop:app": "vite build && tsc -p tsconfig.desktop-server.json",
+    "test:api:mock": "tsx --test scripts/providerNetwork.test.cjs server/nanoBanana.test.ts server/nanoBananaRequest.test.ts server/studio.test.ts src/services/api.test.ts",
+    "build:installer:win": "npm run build:desktop:win && electron-builder --win nsis --x64 --prepackaged release --config.directories.output=artifacts --publish never"
+  },
+  "build": {
+    "appId": "com.nanolive2d.desktop",
+    "productName": "Live 2D Nano",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "dist/**/*",
+      "package.json",
+      "desktop-server/server/**/*",
+      "desktop-server/src/types/portrait.js",
+      "!desktop-server/server/*.test.js",
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "desktop/brand/live-2d-nano.ico",
+      "signExecutable": false
+    },
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "icon": "desktop/brand/app-icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Graphics"
+    },
+    "nsis": {
+      "artifactName": "Live-2D-Nano-Setup-${version}-x64.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "installerIcon": "desktop/brand/live-2d-nano.ico",
+      "uninstallerIcon": "desktop/brand/live-2d-nano.ico"
+    }
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
+    "@phosphor-icons/react": "^2.1.10",
+    "ag-psd": "31.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.511.0",
+    "motion": "^15.0.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "concurrently": "^9.1.2",
+    "electron": "^45.6.2",
+    "electron-builder": "26.18.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "wrangler": "^4.14.0"
+  },
+  "private": true
+}

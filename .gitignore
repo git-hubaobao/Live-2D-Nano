@@ -1,0 +1,21 @@
+node_modules/
+dist/
+release/
+artifacts/
+*.local
+.env.*
+!.env.example
+.env
+.env.local
+.wrangler/
+*.log
+.DS_Store
+Thumbs.db
+docs/article/
+desktop-server/
+
+# Private local API test notes
+/测试api.txt
+
+# Local Windows packaging stage and previous releases
+/.win-build-*/

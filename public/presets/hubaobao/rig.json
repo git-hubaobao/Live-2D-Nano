@@ -1,0 +1,1118 @@
+{
+  "id": "preset-hubaobao-painterly-v3",
+  "name": "胡爆爆 · 厚涂精拆版 v3",
+  "version": "3.0.0-painterly-zeroclip",
+  "sourceImageUrl": "/presets/hubaobao/source.png",
+  "width": 864,
+  "height": 1152,
+  "createdWith": "preset",
+  "createdAt": 1797009200713,
+  "modelNote": "胡爆爆 2D 厚涂风格精拆 37 层（彩线柔光体积厚涂 / 兜帽双层锁定零分离 / 抽绳领口藏缝 / 肩袖补全 / 零穿帮零穿透）",
+  "landmarks": {
+    "headPivot": {
+      "x": 0.5,
+      "y": 0.392813
+    },
+    "neckPivot": {
+      "x": 0.5,
+      "y": 0.428812
+    },
+    "headCenter": {
+      "x": 0.5,
+      "y": 0.273646
+    },
+    "faceRadius": {
+      "rx": 0.172454,
+      "ry": 0.135417
+    },
+    "eyeR": {
+      "x": 0.414931,
+      "y": 0.280382,
+      "w": 0.082176,
+      "h": 0.052951
+    },
+    "eyeL": {
+      "x": 0.585069,
+      "y": 0.280382,
+      "w": 0.082176,
+      "h": 0.052951
+    },
+    "nose": {
+      "x": 0.5,
+      "y": 0.31684
+    },
+    "mouth": {
+      "x": 0.5,
+      "y": 0.350694,
+      "w": 0.106481,
+      "h": 0.046875
+    },
+    "browR": {
+      "x": 0.421296,
+      "y": 0.232205,
+      "w": 0.076389
+    },
+    "browL": {
+      "x": 0.578704,
+      "y": 0.232205,
+      "w": 0.076389
+    },
+    "earR": {
+      "x": 0.353588,
+      "y": 0.302083
+    },
+    "earL": {
+      "x": 0.646991,
+      "y": 0.302083
+    },
+    "cheekR": {
+      "x": 0.388889,
+      "y": 0.324653
+    },
+    "cheekL": {
+      "x": 0.611111,
+      "y": 0.324653
+    },
+    "bustCenter": {
+      "x": 0.5,
+      "y": 0.56,
+      "w": 0.3,
+      "h": 0.18
+    },
+    "hairRootR": {
+      "x": 0.34,
+      "y": 0.16
+    },
+    "hairRootL": {
+      "x": 0.66,
+      "y": 0.16
+    },
+    "bangsRoot": {
+      "x": 0.5,
+      "y": 0.132674
+    },
+    "hasLongBackHair": false
+  },
+  "parts": [
+    {
+      "id": "hood_back",
+      "name": "厚涂兜帽后壳与暗部内衬（零分离·不遮脖）",
+      "role": "accessory",
+      "group": "head",
+      "imageUrl": "/presets/hubaobao/parts/hood_back.png",
+      "zIndex": 12,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.36,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.273646
+      },
+      "bounds": {
+        "x": 206,
+        "y": 63,
+        "w": 452,
+        "h": 448
+      },
+      "meshCols": 14,
+      "meshRows": 14,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "arm_r",
+      "name": "右臂与衣袖（画左·肩关节补全）",
+      "role": "arm_r",
+      "group": "body",
+      "imageUrl": "/presets/hubaobao/parts/arm_r.png",
+      "zIndex": 18,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": -0.08,
+      "pivot": {
+        "x": 0.356481,
+        "y": 0.449653
+      },
+      "bounds": {
+        "x": 189,
+        "y": 466,
+        "w": 178,
+        "h": 372
+      },
+      "meshCols": 10,
+      "meshRows": 16,
+      "physicsWeight": 0.5,
+      "followHead": 0.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "arm_l",
+      "name": "左臂与衣袖（画右·肩关节补全）",
+      "role": "arm_l",
+      "group": "body",
+      "imageUrl": "/presets/hubaobao/parts/arm_l.png",
+      "zIndex": 18,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": -0.08,
+      "pivot": {
+        "x": 0.643519,
+        "y": 0.449653
+      },
+      "bounds": {
+        "x": 496,
+        "y": 467,
+        "w": 179,
+        "h": 371
+      },
+      "meshCols": 10,
+      "meshRows": 16,
+      "physicsWeight": 0.5,
+      "followHead": 0.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "body",
+      "name": "厚涂卫衣躯干与裤鞋（含颈塞）",
+      "role": "body",
+      "group": "body",
+      "imageUrl": "/presets/hubaobao/parts/body.png",
+      "zIndex": 20,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": -0.1,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.428812
+      },
+      "bounds": {
+        "x": 237,
+        "y": 403,
+        "w": 390,
+        "h": 717
+      },
+      "meshCols": 16,
+      "meshRows": 22,
+      "physicsWeight": 0.25,
+      "followHead": 0.08,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "neck_shadow",
+      "name": "下颌动态颈影（蒙版）",
+      "role": "neck_shadow",
+      "group": "body",
+      "imageUrl": "/presets/hubaobao/parts/neck_shadow.png",
+      "zIndex": 22,
+      "visible": true,
+      "opacity": 0.68,
+      "depth": -0.06,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.392813
+      },
+      "bounds": {
+        "x": 381,
+        "y": 443,
+        "w": 102,
+        "h": 42
+      },
+      "meshCols": 6,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 0.45,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "body"
+    },
+    {
+      "id": "ear_r",
+      "name": "右耳（画左·内嵌补全）",
+      "role": "ear_r",
+      "group": "head",
+      "imageUrl": "/presets/hubaobao/parts/ear_r.png",
+      "zIndex": 28,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.38,
+      "pivot": {
+        "x": 0.353588,
+        "y": 0.302083
+      },
+      "bounds": {
+        "x": 272,
+        "y": 313,
+        "w": 67,
+        "h": 70
+      },
+      "meshCols": 6,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "dynamicZ": {
+        "param": "angleX",
+        "threshold": 99.0,
+        "direction": "gt",
+        "zOffset": 0
+      }
+    },
+    {
+      "id": "ear_l",
+      "name": "左耳（画右·内嵌补全）",
+      "role": "ear_l",
+      "group": "head",
+      "imageUrl": "/presets/hubaobao/parts/ear_l.png",
+      "zIndex": 29,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.38,
+      "pivot": {
+        "x": 0.646991,
+        "y": 0.302083
+      },
+      "bounds": {
+        "x": 526,
+        "y": 313,
+        "w": 66,
+        "h": 70
+      },
+      "meshCols": 6,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "dynamicZ": {
+        "param": "angleX",
+        "threshold": 99.0,
+        "direction": "gt",
+        "zOffset": 0
+      }
+    },
+    {
+      "id": "head_base",
+      "name": "厚涂脸基与四瓣红花颊（零留白）",
+      "role": "head_base",
+      "group": "head",
+      "imageUrl": "/presets/hubaobao/parts/head_base.png",
+      "zIndex": 35,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.42,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.273646
+      },
+      "bounds": {
+        "x": 283,
+        "y": 153,
+        "w": 298,
+        "h": 312
+      },
+      "meshCols": 16,
+      "meshRows": 16,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "nose",
+      "name": "厚涂鼻影与高光",
+      "role": "nose",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/nose.png",
+      "zIndex": 38,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.88,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.31684
+      },
+      "bounds": {
+        "x": 423,
+        "y": 356,
+        "w": 18,
+        "h": 18
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_r_sclera",
+      "name": "右眼（画左）眼白蒙版",
+      "role": "eye_r_sclera",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_sclera.png",
+      "zIndex": 42,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 321,
+        "y": 290,
+        "w": 75,
+        "h": 64
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_r_iris",
+      "name": "右眼（画左）厚涂琥珀宝石虹膜",
+      "role": "eye_r_iris",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_iris.png",
+      "zIndex": 44,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 330,
+        "y": 296,
+        "w": 61,
+        "h": 57
+      },
+      "meshCols": 8,
+      "meshRows": 8,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "eye_r_sclera"
+    },
+    {
+      "id": "eye_r_highlight_sub",
+      "name": "右眼（画左）次高光",
+      "role": "eye_r_highlight_sub",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_highlight_sub.png",
+      "zIndex": 46,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.75,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 330,
+        "y": 296,
+        "w": 61,
+        "h": 57
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "eye_r_sclera"
+    },
+    {
+      "id": "eye_r_highlight_main",
+      "name": "右眼（画左）主高光",
+      "role": "eye_r_highlight_main",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_highlight_main.png",
+      "zIndex": 48,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 330,
+        "y": 296,
+        "w": 61,
+        "h": 57
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "eye_r_sclera"
+    },
+    {
+      "id": "eye_r_lashes_lower",
+      "name": "右眼（画左）下睫毛",
+      "role": "eye_r_lashes_lower",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_lashes_lower.png",
+      "zIndex": 50,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 323,
+        "y": 331,
+        "w": 71,
+        "h": 27
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_r_lashes_upper",
+      "name": "右眼（画左）厚涂上睫毛",
+      "role": "eye_r_lashes_upper",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_lashes_upper.png",
+      "zIndex": 52,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 314,
+        "y": 279,
+        "w": 89,
+        "h": 57
+      },
+      "meshCols": 10,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_r_crease",
+      "name": "右眼（画左）双眼皮褶",
+      "role": "eye_r_crease",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_crease.png",
+      "zIndex": 54,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 324,
+        "y": 278,
+        "w": 69,
+        "h": 28
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_r_closed",
+      "name": "右眼（画左）闭眼弧线",
+      "role": "eye_r_closed",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_r_closed.png",
+      "zIndex": 56,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.73,
+      "pivot": {
+        "x": 0.414931,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 319,
+        "y": 309,
+        "w": 79,
+        "h": 23
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_l_sclera",
+      "name": "左眼（画右）眼白蒙版",
+      "role": "eye_l_sclera",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_sclera.png",
+      "zIndex": 43,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 468,
+        "y": 290,
+        "w": 75,
+        "h": 64
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_l_iris",
+      "name": "左眼（画右）厚涂琥珀宝石虹膜",
+      "role": "eye_l_iris",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_iris.png",
+      "zIndex": 45,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 473,
+        "y": 296,
+        "w": 61,
+        "h": 57
+      },
+      "meshCols": 8,
+      "meshRows": 8,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "eye_l_sclera"
+    },
+    {
+      "id": "eye_l_highlight_sub",
+      "name": "左眼（画右）次高光",
+      "role": "eye_l_highlight_sub",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_highlight_sub.png",
+      "zIndex": 47,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.75,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 473,
+        "y": 296,
+        "w": 61,
+        "h": 57
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "eye_l_sclera"
+    },
+    {
+      "id": "eye_l_highlight_main",
+      "name": "左眼（画右）主高光",
+      "role": "eye_l_highlight_main",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_highlight_main.png",
+      "zIndex": 49,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 473,
+        "y": 296,
+        "w": 61,
+        "h": 57
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "eye_l_sclera"
+    },
+    {
+      "id": "eye_l_lashes_lower",
+      "name": "左眼（画右）下睫毛",
+      "role": "eye_l_lashes_lower",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_lashes_lower.png",
+      "zIndex": 51,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 470,
+        "y": 331,
+        "w": 71,
+        "h": 27
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_l_lashes_upper",
+      "name": "左眼（画右）厚涂上睫毛",
+      "role": "eye_l_lashes_upper",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_lashes_upper.png",
+      "zIndex": 53,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 461,
+        "y": 279,
+        "w": 89,
+        "h": 57
+      },
+      "meshCols": 10,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_l_crease",
+      "name": "左眼（画右）双眼皮褶",
+      "role": "eye_l_crease",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_crease.png",
+      "zIndex": 55,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 471,
+        "y": 278,
+        "w": 69,
+        "h": 28
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "eye_l_closed",
+      "name": "左眼（画右）闭眼弧线",
+      "role": "eye_l_closed",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/eye_l_closed.png",
+      "zIndex": 57,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.73,
+      "pivot": {
+        "x": 0.585069,
+        "y": 0.280382
+      },
+      "bounds": {
+        "x": 466,
+        "y": 309,
+        "w": 79,
+        "h": 23
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "mouth_cavity",
+      "name": "口腔暗部（蒙版）",
+      "role": "mouth_cavity",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/mouth_cavity.png",
+      "zIndex": 60,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.350694
+      },
+      "bounds": {
+        "x": 391,
+        "y": 388,
+        "w": 82,
+        "h": 47
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "mouth_tongue",
+      "name": "厚涂舌头（口腔蒙版）",
+      "role": "mouth_tongue",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/mouth_tongue.png",
+      "zIndex": 61,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.350694
+      },
+      "bounds": {
+        "x": 391,
+        "y": 388,
+        "w": 82,
+        "h": 47
+      },
+      "meshCols": 6,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_teeth",
+      "name": "上排牙齿（口腔蒙版）",
+      "role": "mouth_teeth",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/mouth_teeth.png",
+      "zIndex": 62,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.350694
+      },
+      "bounds": {
+        "x": 391,
+        "y": 388,
+        "w": 82,
+        "h": 47
+      },
+      "meshCols": 6,
+      "meshRows": 2,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3",
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_lip_open",
+      "name": "张口厚涂柔唇边",
+      "role": "mouth_lip_open",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/mouth_lip_open.png",
+      "zIndex": 63,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.350694
+      },
+      "bounds": {
+        "x": 391,
+        "y": 388,
+        "w": 82,
+        "h": 47
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "mouth_pout",
+      "name": "嘟嘴 / O·U 圆唇",
+      "role": "mouth_pout",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/mouth_pout.png",
+      "zIndex": 64,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.77,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.350694
+      },
+      "bounds": {
+        "x": 409,
+        "y": 385,
+        "w": 46,
+        "h": 45
+      },
+      "meshCols": 6,
+      "meshRows": 6,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "mouth_closed",
+      "name": "闭口微笑唇（连续柔画）",
+      "role": "mouth_closed",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/mouth_closed.png",
+      "zIndex": 65,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.350694
+      },
+      "bounds": {
+        "x": 394,
+        "y": 394,
+        "w": 76,
+        "h": 22
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "brow_r",
+      "name": "右眉毛（画左·纯净独立）",
+      "role": "brow_r",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/brow_r.png",
+      "zIndex": 68,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.421296,
+        "y": 0.232205
+      },
+      "bounds": {
+        "x": 331,
+        "y": 254,
+        "w": 66,
+        "h": 27
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "brow_l",
+      "name": "左眉毛（画右·纯净独立）",
+      "role": "brow_l",
+      "group": "face",
+      "imageUrl": "/presets/hubaobao/parts/brow_l.png",
+      "zIndex": 69,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.578704,
+        "y": 0.232205
+      },
+      "bounds": {
+        "x": 467,
+        "y": 254,
+        "w": 66,
+        "h": 27
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "front_hair",
+      "name": "厚涂丝光碎发刘海（冠部补全）",
+      "role": "front_hair",
+      "group": "hair",
+      "imageUrl": "/presets/hubaobao/parts/front_hair.png",
+      "zIndex": 76,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.86,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.136701
+      },
+      "bounds": {
+        "x": 266,
+        "y": 125,
+        "w": 332,
+        "h": 232
+      },
+      "meshCols": 14,
+      "meshRows": 12,
+      "physicsWeight": 0.45,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "drawstring_r",
+      "name": "右侧白抽绳（藏入领口·物理摆动）",
+      "role": "accessory",
+      "group": "accessory",
+      "imageUrl": "/presets/hubaobao/parts/drawstring_r.png",
+      "zIndex": 80,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.16,
+      "pivot": {
+        "x": 0.461227,
+        "y": 0.388889
+      },
+      "bounds": {
+        "x": 385,
+        "y": 448,
+        "w": 27,
+        "h": 152
+      },
+      "meshCols": 6,
+      "meshRows": 12,
+      "physicsWeight": 0.32,
+      "followHead": 0.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "drawstring_l",
+      "name": "左侧白抽绳（藏入领口·物理摆动）",
+      "role": "accessory",
+      "group": "accessory",
+      "imageUrl": "/presets/hubaobao/parts/drawstring_l.png",
+      "zIndex": 81,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.16,
+      "pivot": {
+        "x": 0.538773,
+        "y": 0.388889
+      },
+      "bounds": {
+        "x": 452,
+        "y": 448,
+        "w": 27,
+        "h": 152
+      },
+      "meshCols": 6,
+      "meshRows": 12,
+      "physicsWeight": 0.32,
+      "followHead": 0.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    },
+    {
+      "id": "hood_front",
+      "name": "厚涂兜帽前缘与领口（防穿帮主框）",
+      "role": "accessory",
+      "group": "head",
+      "imageUrl": "/presets/hubaobao/parts/hood_front.png",
+      "zIndex": 82,
+      "visible": true,
+      "opacity": 1.0,
+      "depth": 0.44,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.273646
+      },
+      "bounds": {
+        "x": 206,
+        "y": 63,
+        "w": 452,
+        "h": 448
+      },
+      "meshCols": 14,
+      "meshRows": 14,
+      "physicsWeight": 0.0,
+      "followHead": 1.0,
+      "fullCanvas": false,
+      "source": "painterly-v3"
+    }
+  ]
+}
