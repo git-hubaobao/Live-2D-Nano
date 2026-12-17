@@ -80,7 +80,7 @@
       "category": "Graphics"
     },
     "nsis": {
-      "artifactName": "PhotoCut-Setup-${version}-x64.exe",
+      "artifactName": "v${version}.exe",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
