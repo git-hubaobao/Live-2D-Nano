@@ -141,6 +141,11 @@ input[type="range"].studio-slider::-webkit-slider-thumb:hover {
   -webkit-app-region: drag;
   user-select: none;
 }
+.studio-titlebar.web-title { width: 100%; -webkit-app-region: no-drag; }
+.studio-modes { display:flex; margin-left:20px; gap:2px; -webkit-app-region:no-drag; }
+.studio-modes button { padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600; color:var(--studio-muted); cursor:pointer; }
+.studio-modes button[aria-pressed=true] { background:var(--studio-text); color:var(--studio-window); }
+@media(max-width:560px){ .studio-titlebar .studio-brand {font-size:0;gap:0} .studio-modes {margin-left:8px} }
 .studio-brand { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; font-size: 13px; font-weight: 700; }
 .studio-brand img { width: 22px; height: 22px; flex: none; }
 .browser-brand { padding: 0 6px 0 2px; border-inline-end: 1px solid var(--studio-line); }

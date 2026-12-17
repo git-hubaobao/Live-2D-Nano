@@ -1,13 +1,13 @@
 {
   "name": "nano-live2d-studio",
-  "version": "1.1.0",
-  "description": "Live 2D Nano — 2D avatar workbench and transparent desktop companion",
+  "version": "1.2.0",
+  "description": "PhotoCut — Live2D avatars, holographic cards and desktop companions",
   "author": "git-hubaobao",
   "license": "MIT",
-  "homepage": "https://github.com/git-hubaobao/Live-2D-Nano",
+  "homepage": "https://github.com/git-hubaobao/PhotoCut",
   "repository": {
     "type": "git",
-    "url": "https://github.com/git-hubaobao/Live-2D-Nano.git"
+    "url": "https://github.com/git-hubaobao/PhotoCut.git"
   },
   "type": "module",
   "main": "desktop/main.cjs",
@@ -25,13 +25,15 @@
     "deploy:cf": "vite build && wrangler deploy",
     "dev:cf": "vite build && wrangler dev",
     "typecheck": "tsc --noEmit",
+    "test:holo": "tsx --test server/holo.test.ts src/holo/*.test.ts src/holo/render/*.test.ts src/holo/player/*.test.ts",
+    "test:holo:desktop": "node scripts/holo-smoke.mjs",
     "build:desktop:app": "vite build && tsc -p tsconfig.desktop-server.json",
-    "test:api:mock": "tsx --test scripts/providerNetwork.test.cjs server/nanoBanana.test.ts server/nanoBananaRequest.test.ts server/studio.test.ts src/services/api.test.ts",
+    "test:api:mock": "tsx --test scripts/providerNetwork.test.cjs server/nanoBanana.test.ts server/openaiImages.test.ts server/nanoBananaRequest.test.ts server/studio.test.ts src/services/api.test.ts",
     "build:installer:win": "npm run build:desktop:win && electron-builder --win nsis --x64 --prepackaged release --config.directories.output=artifacts --publish never"
   },
   "build": {
     "appId": "com.nanolive2d.desktop",
-    "productName": "Live 2D Nano",
+    "productName": "PhotoCut",
     "directories": {
       "output": "release"
     },
@@ -78,12 +80,12 @@
       "category": "Graphics"
     },
     "nsis": {
-      "artifactName": "Live-2D-Nano-Setup-${version}-x64.exe",
+      "artifactName": "PhotoCut-Setup-${version}-x64.exe",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "deleteAppDataOnUninstall": false,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": false,
       "installerIcon": "desktop/brand/live-2d-nano.ico",
       "uninstallerIcon": "desktop/brand/live-2d-nano.ico"
     }
@@ -100,7 +102,8 @@
     "lucide-react": "^0.511.0",
     "motion": "^15.0.2",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
@@ -108,10 +111,14 @@
     "@types/express": "^5.0.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.5.0",
     "concurrently": "^9.1.2",
     "electron": "^45.6.2",
     "electron-builder": "26.18.0",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",

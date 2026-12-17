@@ -1,4 +1,6 @@
 node_modules/
+/public/holo-player.js
+/public/holo-license.txt
 dist/
 release/
 artifacts/

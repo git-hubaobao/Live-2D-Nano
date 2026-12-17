@@ -3,6 +3,7 @@ import { ImagePlus, LoaderCircle } from 'lucide-react';
 import { postProcessDecomposedParts } from '../engine/partPostProcessor';
 import { useI18n } from '../i18n';
 import { decomposeCharacterStreamApi } from '../services/api';
+import { isGptImage } from '../types/portrait';
 import type { AvatarModel, RigPart } from '../types/rig';
 import { readOriginal, TaskDialog, TaskFeedback, UnsavedActions, useImagePaste, useUnsavedResult, type OriginalImage, type TaskProps } from './TaskDialog';
 
@@ -74,10 +75,11 @@ export function DecomposeLayers(props: TaskProps & {
       setFinishing(true);
       const refined = await postProcessDecomposedParts(result.cleanSourceUrl || source.url, result.parts, result.landmarks, width, height);
       controller.signal.throwIfAborted();
+      const gpt = isGptImage(props.imageModel);
       setModel({
-        id: `nb3-${Date.now()}`, name: name.trim() || tr('自定义角色', 'Custom character'), version: '1.0.0-nb3',
+        id: (gpt ? 'gpt-image-' : 'nb3-') + Date.now(), name: name.trim() || tr('自定义角色', 'Custom character'), version: gpt ? '1.0.0-gpt-image' : '1.0.0-nb3',
         sourceImageUrl: result.cleanSourceUrl || source.url, width, height, parts: refined,
-        landmarks: result.landmarks, createdWith: 'nano-banana-3', createdAt: Date.now(),
+        landmarks: result.landmarks, createdWith: gpt ? 'gpt-image' : 'nano-banana-3', createdAt: Date.now(),
       });
       setParts(refined);
     } catch (err) {

@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $p = Get-Process -Id $Owner -ErrorAction Stop
 $hwnd = $p.MainWindowHandle
-if ($Action -notin 'SaveOriginal','Tray' -and ($hwnd -eq [IntPtr]::Zero -or $p.MainWindowTitle -ne 'Live 2D Nano')) { throw 'Not the expected smoke workbench window' }
+if ($Action -notin 'SaveOriginal','Tray' -and ($hwnd -eq [IntPtr]::Zero -or $p.MainWindowTitle -ne 'PhotoCut')) { throw 'Not the expected smoke workbench window' }
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -141,7 +141,7 @@ if ($Action -eq 'Minimum') {
     }
   }
   $controls = Get-TrayChildren
-  $found = $controls | Where-Object { $_.Current.Name -like 'Live 2D Nano*' } | Select-Object -First 1
+  $found = $controls | Where-Object { $_.Current.Name -like 'PhotoCut*' } | Select-Object -First 1
   if (-not $found) {
     $overflow = $controls | Where-Object {
       $_.Current.Name -match 'Show hidden icons|显示隐藏.{0,3}图标' -or $_.Current.AutomationId -eq 'SystemTrayIconOverflowButton'
@@ -152,11 +152,11 @@ if ($Action -eq 'Minimum') {
         $invoke.Invoke()
         try {
           Start-Sleep -Milliseconds 400
-          $found = Get-TrayChildren | Where-Object { $_.Current.Name -like 'Live 2D Nano*' } | Select-Object -First 1
+          $found = Get-TrayChildren | Where-Object { $_.Current.Name -like 'PhotoCut*' } | Select-Object -First 1
         } finally { $invoke.Invoke() }
       }
     }
   }
-  if ($found) { 'PASS Windows notification area exposes the Live 2D Nano tray item' }
+  if ($found) { 'PASS Windows notification area exposes the PhotoCut tray item' }
   else { 'UNVERIFIED tray: icon not exposed in the current Windows Shell accessibility tree' }
 }

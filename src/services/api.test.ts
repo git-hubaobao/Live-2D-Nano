@@ -106,6 +106,34 @@ test('desktop pet and no-Key workbench cannot initiate generation', async (t) =>
   await assert.rejects(generateCharacterApi({ prompt: 'blocked' }), /Set the API key/);
 });
 
+test('web provider switching keeps OpenAI and Google keys and model headers isolated', async (t) => {
+  setGlobal(t, 'window', {});
+  const storage = new Map<string, string>();
+  setGlobal(t, 'localStorage', {
+    getItem: (key: string) => storage.get(key),
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  const googleCfg = { apiKey: 'google-only', imageModel: 'gemini-nano-banana-3', visionModel: 'web-vision' };
+  const ai = { provider: 'openai' as const, apiKey: 'openai-only', imageModel: 'gpt-image-2.5-flare', visionModel: 'gpt-5-mini' };
+  t.mock.method(globalThis, 'fetch', async (url: string, init?: RequestInit) => {
+    if (url === '/api/health') return Response.json({ ok: true, hasServerKey: true });
+    assert.deepEqual(init?.headers, {
+      'Content-Type': 'application/json', 'x-nano-api-provider': 'openai', 'x-openai-api-key': ai.apiKey,
+      'x-image-model': ai.imageModel, 'x-vision-model': ai.visionModel,
+    });
+    return Response.json({ imageUrl: image, model: ai.imageModel });
+  });
+  saveApiConfig(googleCfg);
+  saveApiConfig({ ...ai, apiKey: '' });
+  assert.equal((await checkApiHealth()).hasKey, false);
+  saveApiConfig(ai);
+  assert.deepEqual(loadApiConfig(), ai);
+  assert.deepEqual(loadApiConfig('google'), googleCfg);
+  assert.equal((await generateCharacterApi({ prompt: 'fixture' })).imageUrl, image);
+  saveApiConfig(googleCfg);
+  assert.deepEqual(loadApiConfig('openai'), ai);
+});
+
 test('browser development keeps the upstream Google Web BYOK behavior', async (t) => {
   setGlobal(t, 'window', {});
   const storage = new Map<string, string>();

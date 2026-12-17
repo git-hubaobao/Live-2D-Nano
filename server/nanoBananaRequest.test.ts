@@ -122,7 +122,7 @@ test('third-party discovery merges Gemini image/text and OpenAI language catalog
     ] });
   });
   assert.deepEqual(requests, ['https://relay.example.test/prefix/v1beta/models', 'https://relay.example.test/prefix/v1/models']);
-  assert.deepEqual(result, { imageModels: ['gemini-nano-banana-3'], languageModels: ['models/gemini-flash', 'gpt-text', 'vendor/deepseek-chat', 'gemini-chat-only'] });
+  assert.deepEqual(result, { imageModels: ['gemini-nano-banana-3', 'gpt-image-2'], languageModels: ['models/gemini-flash', 'gpt-text', 'vendor/deepseek-chat', 'gemini-chat-only'] });
 });
 
 test('third-party discovery works with one protocol and retains errors when both reject', async () => {

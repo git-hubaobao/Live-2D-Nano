@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, LoaderCircle } from 'lucide-react';
+import brand from '../../desktop/brand/theme.json';
 import { generateCharacterApi } from '../services/api';
-import { PORTRAIT_IMAGE_SIZES, type PortraitImageSize } from '../types/portrait';
+import { isGptImage, PORTRAIT_IMAGE_SIZES, type PortraitImageSize } from '../types/portrait';
 import { getDesktopBridge } from '../services/desktopBridge';
 import { useI18n } from '../i18n';
 import { inspectOriginal, readOriginal, TaskDialog, TaskFeedback, UnsavedActions, useImagePaste, useUnsavedResult, type OriginalImage, type TaskProps } from './TaskDialog';
@@ -12,6 +13,8 @@ export function GeneratePortrait(props: TaskProps & { onUseOriginal: (original: 
   const [reference, setReference] = useState<OriginalImage | null>(null);
   const [ratio, setRatio] = useState<'3:4' | '1:1' | '2:3'>('3:4');
   const [size, setSize] = useState<PortraitImageSize>('1K');
+  const gptImage = isGptImage(props.imageModel);
+  useEffect(() => { if (gptImage && size === '8K') setSize('2K'); }, [gptImage, size]);
   const [original, setOriginal] = useState<OriginalImage | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState<'reference' | 'generate' | 'save' | null>(null);
@@ -83,7 +86,7 @@ export function GeneratePortrait(props: TaskProps & { onUseOriginal: (original: 
         const format = /^data:image\/(png|jpeg|webp);base64,/.exec(original.url)?.[1];
         if (!format) throw new Error('Unsupported image format');
         link.href = original.url;
-        link.download = `Live 2D Nano.${format === 'jpeg' ? 'jpg' : format}`;
+        link.download = `${brand.title}.${format === 'jpeg' ? 'jpg' : format}`;
         link.click(); // Browser controls the download; it does not expose completion here.
         setSaved(true);
       }
@@ -150,7 +153,7 @@ export function GeneratePortrait(props: TaskProps & { onUseOriginal: (original: 
             </label>
             <label className="task-field">{tr('分辨率', 'Resolution')}
               <select value={size} onChange={(e) => setSize(e.target.value as PortraitImageSize)}>
-                {PORTRAIT_IMAGE_SIZES.map((option) => <option key={option}>{option}</option>)}
+                {PORTRAIT_IMAGE_SIZES.filter(option => !gptImage || option !== '8K').map((option) => <option key={option}>{option}</option>)}
               </select>
             </label>
           </div>

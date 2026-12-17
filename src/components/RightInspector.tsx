@@ -555,7 +555,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     {hasApiKey && model.sourceImageUrl && (
                       <button
                         type="button"
-                        title={tr('用 Nano Banana 3 单件重绘此层', 'Regenerate layer with Nano Banana 3')}
+                        title={tr('用当前图像模型重绘此层', 'Regenerate with the selected image model')}
                         onClick={() => onRegeneratePart(part)}
                         className="p-1 rounded-lg border border-studio-focus text-studio-focus hover:bg-studio-selected cursor-pointer"
                       >

@@ -243,12 +243,12 @@ test('third-party Gemini language models only fall back to chat for an unavailab
 });
 
 
-test('only configured Nano Banana 3 can generate or edit images', async () => {
+test('unsupported image models are rejected before generation or edits', async () => {
   const providerFetch: typeof fetch = async () => assert.fail('No request for an unsupported image model');
-  for (const imageModel of ['', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3-preview', 'gemini-3-pro-image', 'gpt-image-2']) {
+  for (const imageModel of ['', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3-preview', 'gemini-3-pro-image', 'gpt-image-20', 'gpt-image-2.7']) {
     const cfg: GeminiConfig = { provider: 'third-party', baseUrl: 'https://relay.example.test', apiKey: FAKE_KEY, imageModel, providerFetch };
-    await assert.rejects(generateCharacterWithNB3(cfg, { prompt: 'fixture' }), /仅支持 Nano Banana 3/);
-    await assert.rejects(isolateCharacterBackground(cfg, DATA_URL), /仅支持 Nano Banana 3/);
+    await assert.rejects(generateCharacterWithNB3(cfg, { prompt: 'fixture' }), /Nano Banana 3 或 GPT Image/);
+    await assert.rejects(isolateCharacterBackground(cfg, DATA_URL), /Nano Banana 3 或 GPT Image/);
   }
 });
 

@@ -115,7 +115,7 @@ export interface RigPart {
   scale?: number;
   /** True when the imageUrl is full-canvas (needs bounds auto-crop on load). */
   fullCanvas?: boolean;
-  source: 'nano-banana-3' | 'micro-split' | 'psd-import' | 'local-smart' | 'preset';
+  source: 'nano-banana-3' | 'gpt-image' | 'micro-split' | 'psd-import' | 'local-smart' | 'preset';
   promptHint?: string;
 }
 
@@ -128,7 +128,7 @@ export interface AvatarModel {
   height: number;
   parts: RigPart[];
   landmarks: AvatarLandmarks;
-  createdWith: 'nano-banana-3' | 'psd-import' | 'local-smart' | 'preset';
+  createdWith: 'nano-banana-3' | 'gpt-image' | 'psd-import' | 'local-smart' | 'preset';
   createdAt: number;
   modelNote?: string;
 }

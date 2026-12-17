@@ -19,6 +19,7 @@ import { useI18n } from '../i18n';
 export type PresenterPiPBackground = 'dark' | 'light' | 'chroma';
 
 export interface Live2DStageHandle {
+  captureCardFrame: () => Blob | null;
   captureSnapshot: () => string | null;
   resetCamera: () => void;
   setZoomDelta: (factor: number) => void;
@@ -277,6 +278,7 @@ export const Live2DStage = React.forwardRef<Live2DStageHandle, Live2DStageProps>
     };
 
     useImperativeHandle(ref, () => ({
+      captureCardFrame: () => rendererRef.current?.captureCardFrame(modelRef.current) ?? null,
       captureSnapshot: () => rendererRef.current?.captureSnapshot() ?? null,
       resetCamera: () => {
         targetCameraRef.current = { panX: 0, panY: 0, zoom: 1.0 };

@@ -1,10 +1,19 @@
 import { defineConfig } from 'vite';
+import { build as bundle } from 'esbuild';
+import { readFile, writeFile } from 'node:fs/promises';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import brand from './desktop/brand/theme.json';
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), {
+    name: 'standalone-holo-player',
+    async buildStart() {
+      await bundle({entryPoints:['src/holo/player/index.ts'],bundle:true,minify:true,format:'iife',
+        platform:'browser',target:'es2022',outfile:'public/holo-player.js'});
+      await writeFile('public/holo-license.txt', (await readFile('NOTICE.md','utf8')) + '\n' + await readFile('LICENSE','utf8'));
+    },
+  }, {
     name: 'studio-brand',
     transformIndexHtml(html) {
       return html.replace('%PRODUCT_TITLE%', brand.title).replace('</head>',

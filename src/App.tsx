@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { isBanana3Model } from './types/portrait';
+const HoloWorkspace = React.lazy(() => import('./holo/HoloWorkspace'));
+import { supportsImageModel } from './types/portrait';
 import {
   ArrowSquareOut,
   Camera,
@@ -307,12 +308,23 @@ export default function App() {
   const [historyRecords, setHistoryRecords] = useState<HistoryRecordMeta[]>([]);
   const [hasServerKey, setHasServerKey] = useState(false);
   const [hasApiKey, setHasApiKey] = useState(false);
-  const [hasImageModel, setHasImageModel] = useState(false);
+  const [imageModel, setImageModel] = useState('');
+  const hasImageModel = Boolean(imageModel);
   const [apiProvider, setApiProvider] = useState<ApiProvider>('google');
   const [isExporting, setIsExporting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const stageRef = useRef<Live2DStageHandle>(null);
+  const [cardMode, setCardMode] = useState(false);
+  const [visitedCards, setVisitedCards] = useState(false);
+  const [cardFrame, setCardFrame] = useState<Blob | null>(null);
+  const captureCard = () => noModelAvailable || modelLoading ? null : stageRef.current?.captureCardFrame() ?? null;
+  function openCards() {
+    if (cardMode) return;
+    setCardFrame(captureCard());
+    setVisitedCards(true);
+    setCardMode(true);
+  }
   const liveFrameRef = useRef<((p: RigParams, phys: PhysicsOutputs) => void) | null>(null);
   const remoteParamsRef = useRef<RigParams | null>(null);
   const remoteWatchdogRef = useRef<number | null>(null);
@@ -352,11 +364,11 @@ export default function App() {
       const h = await checkApiHealth();
       setHasServerKey(h.hasServerKey);
       setApiProvider(h.provider);
-      setHasImageModel(isBanana3Model(h.imageModel));
-      setHasApiKey(h.hasKey && (h.provider === 'google' || Boolean(h.baseUrl)));
+      setImageModel(supportsImageModel(h.provider, h.imageModel) ? h.imageModel : '');
+      setHasApiKey(h.hasKey && (h.provider === 'google' || h.provider === 'openai' || Boolean(h.baseUrl)));
     } catch {
       setHasApiKey(false);
-      setHasImageModel(false);
+      setImageModel('');
       // Offline mode still works for presets and mocap.
     }
   }, [isOverlayRoute]);
@@ -1063,7 +1075,7 @@ export default function App() {
     ...Object.entries(brand.themes[themeMode]).map(([key, value]) => [`--studio-${key}`, value]),
     ['--stage-light', brand.themes.light.window],
     ['--stage-dark', brand.themes.dark.window],
-    ['--title-h', hasDesktopTitle ? `${brand.titlebarHeight}px` : '0px'],
+    ['--title-h', `${brand.titlebarHeight}px`],
   ]) as React.CSSProperties;
   const brandLockup = <span className="studio-brand"><img src="/brand/app-icon.svg" alt="" />{brand.title}</span>;
   const taskEntries = (placement: 'workbench' | 'empty') => <div className="task-entries" data-entry={placement}>
@@ -1232,7 +1244,14 @@ export default function App() {
 
   return (
     <div className="workbench relative w-full h-[100dvh] overflow-hidden" data-ui-theme={themeMode} style={themeStyle}>
-      {hasDesktopTitle && <header className="studio-titlebar" aria-label={brand.title}>{brandLockup}</header>}
+      <header className={`studio-titlebar ${hasDesktopTitle ? '' : 'web-title'}`} aria-label={brand.title}>
+        {brandLockup}
+        <nav className="studio-modes">
+          <button aria-pressed={!cardMode} onClick={() => setCardMode(false)}>{tr('Live2D 角色','Live2D')}</button>
+          <button aria-pressed={cardMode} onClick={openCards}>{tr('全息卡片','Holo cards')}</button>
+        </nav>
+      </header>
+      <div inert={cardMode} style={{visibility:cardMode ? 'hidden' : 'visible'}}>
       <div className="workbench-stage">
       {/* FULL-BLEED GALLERY WEBGL2 STAGE (80%+ unobstructed viewport) */}
       <Live2DStage
@@ -1317,7 +1336,6 @@ export default function App() {
       <div
         className={`workbench-tools workbench-tools-left ${panelCls}`}
       >
-        {!hasDesktopTitle && <div className="browser-brand">{brandLockup}</div>}
 
         {/* Instant Character Switcher Pills */}
         <div className="flex items-center gap-1">
@@ -1435,7 +1453,7 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       if (!isLocalHost) {
-                        window.open('https://github.com/git-hubaobao/Live-2D-Nano/releases/latest', '_blank');
+                        window.open('https://github.com/git-hubaobao/PhotoCut/releases/latest', '_blank');
                         return;
                       }
                       void handleToggleTransparentDesktop();
@@ -1933,13 +1951,13 @@ export default function App() {
       {/* MODALS & DRAWERS */}
       {(task === 'generate' || handoff) && <GeneratePortrait
         suspended={apiModalOpen || task !== 'generate'}
-        hasApiKey={hasApiKey} hasImageModel={hasImageModel} apiProvider={apiProvider}
+        hasApiKey={hasApiKey} hasImageModel={hasImageModel} imageModel={imageModel} apiProvider={apiProvider}
         onClose={closeTask} onOpenSettings={() => setApiModalOpen(true)}
         onUseOriginal={(original) => { setHandoff(original); setTask('decompose'); }}
       />}
       {task === 'decompose' && <DecomposeLayers
         suspended={apiModalOpen} initialImage={handoff}
-        hasApiKey={hasApiKey} hasImageModel={hasImageModel} apiProvider={apiProvider}
+        hasApiKey={hasApiKey} hasImageModel={hasImageModel} imageModel={imageModel} apiProvider={apiProvider}
         onClose={() => {
           if (handoff) { setHandoff(undefined); setTask('generate'); }
           else closeTask();
@@ -1947,6 +1965,13 @@ export default function App() {
         onOpenSettings={() => setApiModalOpen(true)} onModelReady={handleModelReady} onImportFile={handleImportFile}
       />}
 
+      </div>
+      {visitedCards && <React.Suspense fallback={<div className="workbench-stage">{tr('加载中…','Loading…')}</div>}>
+        <HoloWorkspace active={cardMode} frame={cardFrame} capture={captureCard}
+          original={noModelAvailable ? '' : model.sourceImageUrl}
+          settingsOpen={apiModalOpen} openSettings={() => setApiModalOpen(true)}
+          toggleTheme={() => setSettings(s => ({...s, darkUi:!s.darkUi}))} dark={darkUi} />
+      </React.Suspense>}
       <ApiSettingsModal
         open={apiModalOpen}
         hasServerKey={hasServerKey}

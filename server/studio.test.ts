@@ -82,6 +82,13 @@ test('desktop settings separate provider keys, never return keys via the public 
     assert.equal(settings.readPrivate().apiKey, 'apilink-secret-not-used');
     assert.equal(settings.readPrivate('google').apiKey, fakeKey);
     assert.equal('apiKey' in settings.readPublic('third-party'), false);
+    settings.save({provider: 'openai', apiKey: 'fake-openai-only', baseUrl: 'https://ignored.invalid', imageModel: 'gpt-image-2.6-flare', visionModel: 'gpt-5-mini'});
+    settings = createApiSettings(profile, fixtureStorage);
+    assert.equal(settings.readPrivate().apiKey, 'fake-openai-only');
+    assert.equal(settings.readPublic().provider, 'openai');
+    assert.equal(settings.readPublic().baseUrl, '');
+    assert.equal('apiKey' in settings.readPublic(), false);
+    assert.equal(settings.readPrivate('third-party').apiKey, 'apilink-secret-not-used');
     settings.save(google);
     assert.equal(settings.readPrivate().apiKey, fakeKey);
     settings.save({ ...google, clearKey: true });

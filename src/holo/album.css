@@ -1,0 +1,114 @@
+.hc dialog.hc-album {
+  width: min(840px, 94vw);
+  max-height: 88dvh;
+  padding: clamp(12px, 2vw, 22px);
+  gap: 10px;
+}
+.hc-album-tools,
+.hc-album-actions {
+  display: flex;
+  align-items: center;
+}
+.hc-album-tools {
+  justify-content: space-between;
+  border-top: var(--edge);
+  padding-top: 10px;
+}
+.hc-album-tools button {
+  border: var(--edge);
+}
+.hc-album-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 8dvh 0;
+  color: var(--studio-muted);
+}
+.hc-album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(164px, 100%), 1fr));
+  gap: 14px;
+  padding: 4px;
+  margin: 0 -4px;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.hc-album-grid li {
+  min-width: 0;
+  border: var(--edge);
+  border-radius: 10px;
+}
+.hc-album-grid li[data-current='true'] {
+  border-color: var(--studio-focus);
+  background: var(--studio-selected);
+  color: var(--studio-focus);
+}
+.hc-album-grid [data-current='true'] small {
+  color: var(--studio-focus);
+  font-weight: 600;
+}
+.hc .hc-album-open {
+  width: 100%;
+  flex-direction: column;
+  padding: 8px 8px 3px;
+  gap: 8px;
+}
+.hc-album-cover {
+  height: clamp(145px, 34dvh, 232px);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--studio-window);
+  border-radius: 6px;
+  padding: 8px;
+}
+.hc-album-cover img {
+  width: min(100%, clamp(86px, 22dvh, 144px));
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: fill;
+  filter: drop-shadow(0 2px 3px #0002);
+}
+.hc-album-cover[data-landscape='true'] img {
+  width: min(100%, clamp(190px, 46dvh, 320px));
+  aspect-ratio: 3 / 2;
+}
+.hc-album-name {
+  text-align: left;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hc-album-actions {
+  padding: 0 4px 4px 8px;
+  color: var(--studio-muted);
+}
+.hc-album-actions small {
+  margin-right: auto;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.hc .hc-album-actions button {
+  width: 32px;
+  padding: 0;
+}
+.hc .hc-album-delete:hover {
+  background: color-mix(in srgb, var(--studio-danger) 12%, transparent);
+  color: var(--studio-danger);
+}
+@media (max-width: 620px) {
+  .hc-album-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(148px, (100% - 8px) / 2), 1fr));
+    gap: 8px;
+  }
+}
+@media (max-width: 365px) {
+  .hc-album-actions {
+    justify-content: flex-end;
+  }
+  .hc-album-grid [data-current='false'] small {
+    display: none;
+  }
+}

@@ -14,6 +14,7 @@ import {
   type GeminiConfig,
 } from '../server/nanoBanana';
 import { ImageProviderTimeout } from '../server/nanoBananaRequest';
+import { executeCardJob, cardFailure } from '../server/holo';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -25,7 +26,7 @@ interface Env {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, x-gemini-api-key, x-image-model, x-vision-model',
+  'Access-Control-Allow-Headers': 'Content-Type, x-gemini-api-key, x-openai-api-key, x-nano-api-provider, x-image-model, x-vision-model',
 };
 
 function jsonResp(data: unknown, status = 200): Response {
@@ -36,6 +37,12 @@ function jsonResp(data: unknown, status = 200): Response {
 }
 
 function resolveCfg(req: Request, body: any, env: Env): GeminiConfig {
+  if ((body?.provider ?? req.headers.get('x-nano-api-provider')) === 'openai') return {
+    provider: 'openai',
+    apiKey: String(req.headers.get('x-openai-api-key') || body?.apiKey || '').trim(),
+    imageModel: String(body?.imageModel || req.headers.get('x-image-model') || '').trim() || undefined,
+    visionModel: String(body?.visionModel || req.headers.get('x-vision-model') || '').trim(),
+  };
   const headerKey = req.headers.get('x-gemini-api-key') || '';
   return {
     apiKey: (body?.apiKey || headerKey || env.GEMINI_API_KEY || '').trim(),
@@ -93,13 +100,27 @@ export default {
     }
 
     const body: any = await request.json().catch(() => ({}));
-    const cfg = resolveCfg(request, body, env);
+    const card = url.pathname === '/api/holo/generate';
+    const provider = body?.provider ?? request.headers.get('x-nano-api-provider') ?? 'google';
+    if (provider !== 'openai' && provider !== 'google') {
+      return jsonResp({error: '兼容站点制卡仅在桌面工作台可用。'}, 501);
+    }
+    const cfg = resolveCfg(request, card ? {provider} : body, env);
 
     if (!cfg.apiKey) {
-      return jsonResp({ error: '请先配置 Google Gemini API Key (gemini-nano-banana-3)' }, 400);
+      return jsonResp({ error: '请先配置当前供应商的 API Key' }, 400);
     }
 
     try {
+      if (card) {
+        resolveModels(cfg);
+        try {
+          return jsonResp(await executeCardJob(cfg, body, request.signal));
+        } catch (err) {
+          const failure = cardFailure(err);
+          return jsonResp(failure, failure.status);
+        }
+      }
       if (url.pathname === '/api/test-connection') {
         return jsonResp(await testGeminiConnection(cfg));
       }

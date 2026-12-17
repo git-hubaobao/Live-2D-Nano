@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { lstat, mkdtemp, realpath, rename, readdir } from 'node:fs/promises';
+import { lstat, mkdtemp, realpath, rename, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Arch, Platform, build } from 'electron-builder';
@@ -8,14 +8,15 @@ import { verifyEmbeddedIcon } from './verify-win-icon.mjs';
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const release = path.join(root, 'release');
-const entry = 'Live 2D Nano.exe';
+const entry = 'PhotoCut.exe';
+const legacyEntry = 'Live 2D Nano.exe';
 const portable = 'Live 2D Nano-1.0.0-win-x64-portable.exe';
 
 function assertAppNotRunning() {
   // The portable version itself may live in release while Electron runs in Temp.
   const processes = execFileSync('tasklist.exe', ['/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true });
-  assert(!processes.split(/\r?\n/).some((row) => [entry, portable].some((name) => row.toLowerCase().startsWith(`"${name.toLowerCase()}"`))),
-    'Close Live 2D Nano before replacing the release directory.');
+  assert(!processes.split(/\r?\n/).some((row) => [entry, legacyEntry, portable].some((name) => row.toLowerCase().startsWith(`"${name.toLowerCase()}"`))),
+    'Close PhotoCut before replacing the release directory.');
 }
 
 async function existingDirectory(dir) {
@@ -48,11 +49,21 @@ try {
   assertAppNotRunning();
   const previous = path.join(stage, 'previous-release');
   const hadPrevious = await existingDirectory(release);
+  // Only replace a packaged runtime. Never discard projects stored alongside the app.
+  if (hadPrevious) {
+    const packaged = new Set(await readdir(ready, { recursive: true }));
+    packaged.add(legacyEntry);
+    packaged.add(path.join('resources', 'elevate.exe')); // added by the NSIS installer build
+    const extras = (await readdir(release, { recursive: true })).filter(file => !packaged.has(file));
+    assert(!extras.length, 'Unrecognized files in release/. Move them before updating: ' + extras.slice(0, 5).join(', '));
+  }
   if (hadPrevious) await rename(release, previous);
   try { await rename(ready, release); }
   catch (error) { if (hadPrevious) await rename(previous, release); throw error; }
   console.log('Windows entry: ' + path.join(release, entry));
-  if (hadPrevious) console.log('Previous release kept outside release/: ' + previous);
+  // Keep rollback possible until the new directory has taken its final name.
+  assert(path.dirname(stage) === root && path.basename(stage).startsWith('.win-build-') && await existingDirectory(stage));
+  await rm(stage, { recursive: true, maxRetries: 3 });
 } catch (error) {
   console.error('Windows staging directory: ' + stage);
   throw error;

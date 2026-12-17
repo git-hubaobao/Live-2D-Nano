@@ -42,7 +42,9 @@ type DesktopOptions = {
   petIsRunning: () => boolean;
 };
 
-const paidRoutes = new Set(['/test-connection', '/generate-character', '/decompose', '/regenerate-part']);
+import { executeCardJob, cardFailure } from './holo.js';
+
+const paidRoutes = new Set(['/test-connection', '/generate-character', '/decompose', '/regenerate-part', '/holo/generate']);
 
 export function createStudioApp(desktop?: DesktopOptions) {
   const app = express();
@@ -83,8 +85,15 @@ export function createStudioApp(desktop?: DesktopOptions) {
     if (desktop) return { ...desktop.getConfig(), providerFetch: desktop.providerFetch };
     const body = req.body || {};
     const asText = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+    const provider = resolveNanoBananaProvider(body.provider ?? req.get('x-nano-api-provider'));
+    if (provider === 'openai') return {
+      provider,
+      apiKey: asText(req.get('x-openai-api-key')) || asText(body.apiKey),
+      imageModel: asText(body.imageModel) || asText(req.get('x-image-model')) || undefined,
+      visionModel: asText(body.visionModel) || asText(req.get('x-vision-model')),
+    };
     return {
-      provider: resolveNanoBananaProvider(body.provider ?? req.get('x-nano-api-provider')),
+      provider,
       apiKey: asText(body.apiKey) || asText(req.get('x-gemini-api-key')) || asText(process.env.GEMINI_API_KEY),
       imageModel: asText(body.imageModel) || asText(req.get('x-image-model')) || asText(process.env.IMAGE_MODEL) || undefined,
       visionModel: asText(body.visionModel) || asText(req.get('x-vision-model')) || asText(process.env.VISION_MODEL),
@@ -143,6 +152,21 @@ export function createStudioApp(desktop?: DesktopOptions) {
       res.json(result);
     } catch (err) {
       res.status(500).json({ ok: false, error: formatRequestError(err, cfg) });
+    }
+  });
+
+  app.post('/api/holo/generate', async (req, res) => {
+    const controller = new AbortController();
+    const cancel = () => { if (!res.writableEnded) controller.abort(); };
+    res.once('close', cancel);
+    try {
+      const result = await executeCardJob(res.locals.cfg, req.body, controller.signal);
+      if (!controller.signal.aborted) res.json(result);
+    } catch (err) {
+      const failure = cardFailure(err);
+      if (!res.destroyed) res.status(failure.status).json(failure);
+    } finally {
+      res.off('close', cancel);
     }
   });
 
@@ -534,6 +558,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   await import('dotenv/config');
   const port = Number(process.env.PORT) || 3001;
   createStudioApp().listen(port, () => {
-    console.log(`[NanoLive2D API] Listening on http://localhost:${port}`);
+    console.log(`[PhotoCut API] Listening on http://localhost:${port}`);
   });
 }

@@ -437,7 +437,7 @@ async function verifyWindows(opts, root) {
       await button(page, ui.library) && await button(page, ui.io) && await button(page, ui.overlay) &&
       await page.evaluate(() => {
         const canvas = document.querySelector('canvas');
-        return !!(document.title === 'Live 2D Nano' && document.querySelector('.studio-titlebar')?.textContent.trim() === document.title && canvas?.getClientRects().length &&
+        return !!(document.title === 'PhotoCut' && document.querySelector('.studio-brand')?.textContent.trim() === document.title && canvas?.getClientRects().length &&
           canvas.width > 300 && /(?:^|\D)[1-9]\d*\s*FPS\b/.test(document.body.textContent));
       }));
   }
@@ -553,7 +553,7 @@ async function verifyWindows(opts, root) {
     await installGuard(pet, origin, blocked);
     await eventually('desktop-pet UI and transparent WebGL canvas', opts.timeout, async () =>
       await button(pet, ui.petCloseTitle) && await pet.evaluate(() => {
-        if (document.title === 'Live 2D Nano' && document.querySelector('.studio-titlebar')?.textContent.trim() === document.title) return false;
+        if (document.title === 'PhotoCut' && document.querySelector('.studio-brand')?.textContent.trim() === document.title) return false;
         const canvas = document.querySelector('canvas');
         if (!canvas?.getClientRects().length || canvas.width <= 300) return false;
         for (let node = canvas; node; node = node.parentElement) {
@@ -562,7 +562,7 @@ async function verifyWindows(opts, root) {
         }
         return canvas.getContext('webgl2')?.getContextAttributes()?.alpha === true;
       }));
-    assert.equal(await pet.evaluate(() => document.title), 'Live 2D Nano');
+    assert.equal(await pet.evaluate(() => document.title), 'PhotoCut');
     try { console.log(await nativeProbe('Tray', owner)); }
     catch { console.log('UNVERIFIED tray: Windows Shell accessibility probe unavailable'); }
     assert(await button(page, ui.overlay, true), 'Active desktop pet menu not found');
@@ -749,7 +749,7 @@ async function verifyTaskShell(page, timeout, screenshots, owner) {
     $p=Get-Process -Id $pidNumber -ErrorAction Stop
     "$($p.MainWindowTitle)|$([WindowInfo]::GetMenu($p.MainWindowHandle))|$([WindowInfo]::GetDpiForWindow($p.MainWindowHandle))"
   `, owner);
-  assert.match(native, /^Live 2D Nano\|0\|\d+$/, 'Native title or top-level Windows menu is incorrect');
+  assert.match(native, /^PhotoCut\|0\|\d+$/, 'Native title or top-level Windows menu is incorrect');
   console.log(`OBSERVED default packaged viewport ${actual.w}x${actual.h} DIP; Windows DPI ${native.split('|').at(-1)}, DPR ${actual.dpr}`);
   await assertEntryLayout(page, timeout);
   await screenshot(page, screenshots, '01-workbench');
@@ -769,7 +769,7 @@ async function verifyTaskShell(page, timeout, screenshots, owner) {
     assert(await button(page, /Switch interface to English|切换界面为简体中文/, true));
     await eventually('localized title and both entry labels', timeout, () => page.evaluate((lang) => {
       const entry = document.querySelector('[data-entry="workbench"]');
-      return document.documentElement.lang === lang && document.title === 'Live 2D Nano' &&
+      return document.documentElement.lang === lang && document.title === 'PhotoCut' &&
         (lang === 'en' ? /Generate Portrait.*Split Layers/.test(entry.textContent) : /生成立绘.*拆分图层/.test(entry.textContent));
     }, lang));
   }

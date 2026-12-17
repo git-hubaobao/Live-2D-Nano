@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function normalizeProvider(provider) {
-  if (provider === 'google') return 'google';
+  if (provider === 'google' || provider === 'openai') return provider;
   if (provider === 'third-party' || provider === 'apilink') return 'third-party';
   throw new Error('不支持的 API 供应商。');
 }
@@ -29,7 +29,7 @@ function createApiSettings(userData, safeStorage) {
   function read() {
     try {
       const obj = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (obj.version === 1 && obj.providers && (obj.provider === 'google' || obj.provider === 'apilink' || obj.provider === 'third-party')) return obj;
+      if (obj.version === 1 && obj.providers && ['google', 'openai', 'apilink', 'third-party'].includes(obj.provider)) return obj;
     } catch (err) {
       if (err.code !== 'ENOENT') throw new Error('无法读取本机 API 设置。');
     }
@@ -39,7 +39,7 @@ function createApiSettings(userData, safeStorage) {
   function getEntry(state, provider) {
     return provider === 'third-party'
       ? (state.providers['third-party'] ?? state.providers.apilink ?? {})
-      : (state.providers.google ?? {});
+      : (state.providers[provider] ?? {});
   }
 
   function describe(state, provider = normalizeProvider(state.provider)) {

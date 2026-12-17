@@ -64,6 +64,10 @@ app.setName(PRODUCT_NAME);
 app.setPath('userData', hasProfileOverride ? profile : legacyProfile);
 if (isWin && app.isPackaged) app.setAppUserModelId('com.nanolive2d.desktop');
 if (hasProfileOverride) {
+  const smokePort = Number(process.env.NANOLIVE2D_SMOKE_HTTP_PORT);
+  if (Number.isInteger(smokePort) && smokePort >= 1024 && smokePort <= 65535) {
+    studioOrigin = 'http://127.0.0.1:' + smokePort;
+  }
   const cdpPort = Number(process.env.NANOLIVE2D_SMOKE_CDP_PORT);
   if (Number.isInteger(cdpPort) && cdpPort >= 1024 && cdpPort <= 65535) {
     app.commandLine.appendSwitch('remote-debugging-address', '127.0.0.1');
@@ -160,7 +164,7 @@ async function startStandalone() {
     if (!data) throw new Error('Invalid image');
     const ext = data[1] === 'jpeg' ? 'jpg' : data[1];
     const picked = await dialog.showSaveDialog(studioWin, {
-      defaultPath: `Live 2D Nano.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+      defaultPath: `${PRODUCT_NAME}.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
     });
     if (picked.canceled || !picked.filePath) return false;
     await writeFile(picked.filePath, Buffer.from(data[2], 'base64'));
@@ -184,6 +188,7 @@ async function startStandalone() {
   ipcMain.handle('studio:network:check', (ev, input) => {
     if (!isTrustedFrame(ev.senderFrame, studioWin, false)) throw new Error('仅工作台可以检查网络。');
     if (input?.provider === 'google') return network.check('https://generativelanguage.googleapis.com/v1beta/models');
+    if (input?.provider === 'openai') return network.check('https://api.openai.com/v1/models');
     if (input?.provider !== 'third-party') throw new Error('不支持的 API 供应商。');
     const baseUrl = normalizeBaseUrl(input.baseUrl ?? '');
     if (!baseUrl) throw new Error('请先填写第三方站点 URL。');
@@ -201,7 +206,7 @@ async function startStandalone() {
     if (!isTrustedFrame(ev.senderFrame, studioWin, false)) throw new Error('仅工作台可以获取模型列表。');
     if (!input || typeof input !== 'object') throw new Error('模型列表请求格式不正确。');
     const provider = input.provider === 'apilink' ? 'third-party' : input.provider;
-    if (provider !== 'google' && provider !== 'third-party') throw new Error('不支持的 API 供应商。');
+    if (provider !== 'google' && provider !== 'openai' && provider !== 'third-party') throw new Error('不支持的 API 供应商。');
     const saved = settings.readPublic(provider);
     const draftKey = typeof input.apiKey === 'string' ? input.apiKey.trim() : '';
     const baseUrl = provider === 'third-party' ? normalizeBaseUrl(input.baseUrl ?? saved.baseUrl) : '';

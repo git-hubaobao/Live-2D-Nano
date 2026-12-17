@@ -1,4 +1,6 @@
-import { BANANA3_MODEL_ID, isBanana3Model, portraitTimeoutMs, type PortraitImageSize } from '../src/types/portrait.js';
+import { BANANA3_MODEL_ID, isGptImage, supportsImageModel, OPENAI_IMAGE_MODELS, OPENAI_VISION_MODEL, portraitTimeoutMs, type PortraitImageSize } from '../src/types/portrait.js';
+import { requestGptImage } from './openaiImages.js';
+import { OPENAI_SITE } from './nanoBananaRequest.js';
 import type { AvatarLandmarks, PartGroup, PartRole, RigPart } from '../src/types/rig.js';
 import {
   assertNanoBananaProviderReady,
@@ -66,17 +68,17 @@ interface ExtractedImage {
 }
 
 export class ImageModelRequired extends Error {
-  constructor() { super('仅支持 Nano Banana 3。请在「API 设置」获取模型并保存；站点未提供该模型时无法生成或拆件。'); }
+  constructor() { super('请在「API 设置」选择与供应商匹配的 Nano Banana 3 或 GPT Image 2、2.5、2.6 图像模型。'); }
 }
 
 export function resolveModels(cfg: GeminiConfig, purpose: 'image' | 'language' = 'image'): { imageModel: string; visionModel: string } {
   const provider = resolveNanoBananaProvider(cfg.provider);
   assertNanoBananaProviderReady(provider, cfg.baseUrl);
-  const configured = cfg.imageModel ?? (provider === 'google' ? DEFAULT_IMAGE_MODEL : '');
-  const imageModel = isBanana3Model(configured) ? configured.trim().replace(/^models\//i, '') : '';
-  const visionModel = cfg.visionModel?.trim() || (provider === 'google' ? DEFAULT_VISION_MODEL : imageModel);
+  const configured = cfg.imageModel ?? (provider === 'google' ? DEFAULT_IMAGE_MODEL : provider === 'openai' ? OPENAI_IMAGE_MODELS[0] : '');
+  const imageModel = supportsImageModel(provider, configured) ? configured.trim().replace(/^models\//i, '') : '';
+  const visionModel = cfg.visionModel?.trim() || (provider === 'google' ? DEFAULT_VISION_MODEL : provider === 'openai' || isGptImage(imageModel) ? OPENAI_VISION_MODEL : imageModel);
   if (purpose === 'image' && !imageModel) throw new ImageModelRequired();
-  if (purpose === 'language' && !visionModel) throw new Error('请先保存第三方语言模型。');
+  if (purpose === 'language' && !visionModel) throw new Error('请先保存支持看图的语言模型。');
   return { imageModel, visionModel };
 }
 
@@ -125,7 +127,7 @@ function extractFromInteraction(interaction: any): { images: ExtractedImage[]; t
   return { images, text: textChunks.join('\n').trim() };
 }
 
-export function formatGeminiError(err: unknown, fallback = 'Gemini API 请求失败，请稍后重试'): string {
+export function formatGeminiError(err: unknown, fallback = '模型 API 请求失败，请稍后重试'): string {
   let msg = err instanceof Error ? err.message : typeof err === 'string' ? err : fallback;
   msg = msg.trim();
 
@@ -146,7 +148,7 @@ export function formatGeminiError(err: unknown, fallback = 'Gemini API 请求失
   return msg || fallback;
 }
 
-async function invokeNanoBanana3(
+async function invokeImageModel(
   cfg: GeminiConfig,
   args: {
     prompt: string;
@@ -160,6 +162,13 @@ async function invokeNanoBanana3(
   }
 ): Promise<{ images: ExtractedImage[]; text: string; model: string }> {
   const { imageModel } = resolveModels(cfg);
+  if (isGptImage(imageModel)) {
+    const images = await requestGptImage(cfg, {
+      model: imageModel, prompt: args.prompt, references: (args.inputImages ?? []).map(stripDataUrl),
+      aspectRatio: args.aspectRatio, imageSize: args.imageSize, transparent: args.transparent, signal: args.signal,
+    });
+    return {images, text: '', model: imageModel};
+  }
   if (resolveNanoBananaProvider(cfg.provider) !== 'google') {
     const parts = (args.inputImages ?? []).map((img) => ({ inlineData: stripDataUrl(img) }));
     const result = await generateThirdPartyContent(cfg, {
@@ -235,6 +244,9 @@ async function invokeVisionJson(cfg: GeminiConfig, prompt: string, inputImage?: 
   const { visionModel } = resolveModels(cfg, 'language');
   if (resolveNanoBananaProvider(cfg.provider) !== 'google') {
     const image = inputImage ? stripDataUrl(inputImage) : undefined;
+    if (cfg.provider === 'openai') {
+      return generateThirdPartyChat({...cfg, baseUrl: OPENAI_SITE}, {model: visionModel, prompt, image});
+    }
     if (isThirdPartyGeminiModel(visionModel) || visionModel === cfg.imageModel?.trim()) {
       try {
         const { text } = await generateThirdPartyContent(cfg, {
@@ -287,7 +299,7 @@ export async function testGeminiConnection(cfg: GeminiConfig): Promise<{
     imageModel,
     visionModel,
     latencyMs,
-    message: `${resolveNanoBananaProvider(cfg.provider) === 'google' ? 'Google Gemini 官方' : '第三方'}文本请求成功（${latencyMs}ms · ${visionModel}），未验证出图。`,
+    message: `${resolveNanoBananaProvider(cfg.provider) === 'google' ? 'Google Gemini 官方' : cfg.provider === 'openai' ? 'OpenAI 官方' : '第三方'}文本请求成功（${latencyMs}ms · ${visionModel}），未验证出图。`,
   };
 }
 
@@ -315,7 +327,7 @@ export async function generateCharacterWithNB3(
     '- Isolated cleanly on a transparent background with crisp anti-aliased silhouette edges, zero drop shadow, zero outer glow, zero halo.',
   ].join('\n');
 
-  const result = await invokeNanoBanana3(cfg, {
+  const result = await invokeImageModel(cfg, {
     prompt: engineeredPrompt,
     inputImages: req.referenceImage ? [req.referenceImage] : undefined,
     aspectRatio,
@@ -342,7 +354,7 @@ export async function isolateCharacterBackground(
   aspectRatio = '3:4',
   imageSize: '1K' | '2K' = '1K'
 ): Promise<string> {
-  const result = await invokeNanoBanana3(cfg, {
+  const result = await invokeImageModel(cfg, {
     inputImages: [imageInput],
     aspectRatio,
     imageSize,
@@ -1021,7 +1033,7 @@ export async function extractSinglePartWithNB3(
     ? `${spec.prompt}\nAdditional artist refinement: ${opts.customInstruction}`
     : spec.prompt;
 
-  const res = await invokeNanoBanana3(cfg, {
+  const res = await invokeImageModel(cfg, {
     inputImages: [sourceImage],
     prompt,
     aspectRatio: opts.aspectRatio,
@@ -1034,7 +1046,9 @@ export async function extractSinglePartWithNB3(
     throw new Error(`部件「${spec.name}」未返回有效图像`);
   }
 
-  return buildRigPart(spec, res.images[0], landmarks, opts.width, opts.height);
+  const part = buildRigPart(spec, res.images[0], landmarks, opts.width, opts.height);
+  if (isGptImage(res.model)) part.source = 'gpt-image';
+  return part;
 }
 
 export async function decomposeCharacterPipeline(
@@ -1087,13 +1101,14 @@ export async function decomposeCharacterPipeline(
       step: 2,
       totalSteps,
       stage: 'landmarks_done',
-      message: `锚点识别完成，正在调用 ${imageModel} 原生 4 层结构拆解...`,
+      message: `锚点识别完成，正在调用 ${imageModel} 拆解角色图层...`,
       landmarks,
     });
 
     const parts: RigPart[] = [];
-    try {
-      const nativeRes = await invokeNanoBanana3(cfg, {
+    // Images API returns variants, not a registered multilayer document.
+    if (!isGptImage(imageModel)) try {
+      const nativeRes = await invokeImageModel(cfg, {
         inputImages: [sourceImage],
         aspectRatio,
         imageSize,

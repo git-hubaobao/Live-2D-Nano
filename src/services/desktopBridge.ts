@@ -1,4 +1,4 @@
-export type ApiProvider = 'google' | 'third-party' | 'apilink';
+export type ApiProvider = 'google' | 'openai' | 'third-party' | 'apilink';
 
 export interface DesktopApiSettings {
   provider: ApiProvider;
@@ -24,7 +24,7 @@ export interface ProviderModels {
 }
 
 export type DesktopNetworkSettings = { mode: 'system' | 'direct' } | { mode: 'manual'; proxyUrl: string };
-export type DesktopNetworkTarget = { provider: 'google' | 'third-party'; baseUrl?: string };
+export type DesktopNetworkTarget = { provider: 'google' | 'openai' | 'third-party'; baseUrl?: string };
 export type DesktopNetworkCheck = { ok: true; status: number } | { ok: false; code: 'proxy-auth' | 'timeout' | 'network'; detail?: string };
 
 interface NanoDesktopBridge {

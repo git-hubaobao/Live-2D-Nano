@@ -1,8 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
-import { isBanana3Model, PORTRAIT_DOWNLOAD_MS } from '../src/types/portrait.js';
+import { isBanana3Model, isGptImage, supportsImageModel, PORTRAIT_DOWNLOAD_MS } from '../src/types/portrait.js';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export type NanoBananaProvider = 'google' | 'apilink' | 'third-party';
+export const OPENAI_SITE = 'https://api.openai.com';
+export type NanoBananaProvider = 'openai' | 'google' | 'apilink' | 'third-party';
 
 export class NanoBananaProviderError extends Error {
   readonly status: 400 | 501;
@@ -10,7 +11,7 @@ export class NanoBananaProviderError extends Error {
   constructor(readonly code: 'INVALID_NANO_BANANA_PROVIDER' | 'APILINK_PROTOCOL_UNVERIFIED') {
     super(code === 'APILINK_PROTOCOL_UNVERIFIED'
       ? '第三方供应商尚未设置站点 URL，未发送请求。'
-      : '不支持的 API 供应商，请选择 Google 或 APILINK。');
+      : '不支持的 API 供应商，请选择 Google、OpenAI 或第三方站点。');
     this.name = 'NanoBananaProviderError';
     this.status = code === 'APILINK_PROTOCOL_UNVERIFIED' ? 501 : 400;
   }
@@ -18,12 +19,13 @@ export class NanoBananaProviderError extends Error {
 
 export function resolveNanoBananaProvider(value: unknown): NanoBananaProvider {
   if (value === undefined || value === 'google') return 'google';
+  if (value === 'openai') return 'openai';
   if (value === 'apilink' || value === 'third-party') return value;
   throw new NanoBananaProviderError('INVALID_NANO_BANANA_PROVIDER');
 }
 
 export function assertNanoBananaProviderReady(provider: NanoBananaProvider, baseUrl?: string): void {
-  if (resolveNanoBananaProvider(provider) !== 'google' && !baseUrl?.trim()) {
+  if (['apilink', 'third-party'].includes(resolveNanoBananaProvider(provider)) && !baseUrl?.trim()) {
     throw new NanoBananaProviderError('APILINK_PROTOCOL_UNVERIFIED');
   }
 }
@@ -34,6 +36,7 @@ export function createGoogleNanoBananaClient(
   providerFetch?: typeof fetch,
 ): GoogleGenAI {
   assertNanoBananaProviderReady(resolveNanoBananaProvider(provider));
+  if (provider === 'openai') throw new Error('OpenAI 不能使用 Google 接口。');
   return new GoogleGenAI({
     apiKey,
     vertexai: false,
@@ -230,7 +233,7 @@ export type GeminiCompatibleModel = {
 
 const MAX_MODEL_RESPONSE_BYTES = 2 * 1024 * 1024;
 
-async function readBoundedJson(response: Response, maxBytes = MAX_MODEL_RESPONSE_BYTES): Promise<unknown> {
+export async function readBoundedJson(response: Response, maxBytes = MAX_MODEL_RESPONSE_BYTES): Promise<unknown> {
   const declaredLength = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
     await response.body?.cancel().catch(() => {});
@@ -420,14 +423,14 @@ async function fetchOpenAICompatibleModels(config: { baseUrl: string; apiKey: st
     const url = new URL(config.baseUrl + '/v1/models');
     if (cursor) url.searchParams.set('after', cursor);
     const payload = await getModelPage(url, { Authorization: 'Bearer ' + config.apiKey }, providerFetch, signal, 'third-party');
-    if (!Array.isArray(payload.data)) throw new Error('第三方语言模型列表格式无效。');
+    if (!Array.isArray(payload.data)) throw new Error('语言模型列表格式无效。');
     for (const item of payload.data) {
-      if (isModelId(item?.id) && isBanana3Model(item.id)) imageModels.push(item.id);
+      if (isModelId(item?.id) && (isBanana3Model(item.id) || isGptImage(item.id))) imageModels.push(item.id);
       else if (isOpenAIChatModel(item)) languageModels.push(item.id);
     }
     if (payload.has_more !== true) return { imageModels, languageModels };
     const next = payload.last_id ?? payload.data.at(-1)?.id;
-    if (typeof next !== 'string' || !next) throw new Error('第三方语言模型分页信息无效。');
+    if (typeof next !== 'string' || !next) throw new Error('语言模型分页信息无效。');
     cursor = nextModelCursor(next, seen);
   }
   throw new Error('语言模型列表页数超出安全上限。');
@@ -440,6 +443,13 @@ export async function fetchProviderModels(input: {
   const baseUrl = thirdParty ? normalizeGeminiBaseUrl(input.baseUrl) : undefined;
   const apiKey = input.apiKey.trim();
   if (!apiKey || apiKey.length > 4096) throw new Error('请先填写 API Key。');
+  if (input.provider === 'openai') {
+    const catalog = await fetchOpenAICompatibleModels({baseUrl: OPENAI_SITE, apiKey}, providerFetch);
+    return {
+      imageModels: distinct(catalog.imageModels.filter(id => supportsImageModel('openai', id))),
+      languageModels: distinct(catalog.languageModels.filter(id => /^(?:gpt-|o[134](?:-|$))/.test(id))),
+    };
+  }
   const [gemini, chat] = await Promise.allSettled([
     fetchGeminiCompatibleModels({ ...input, baseUrl, apiKey }, providerFetch),
     baseUrl ? fetchOpenAICompatibleModels({ baseUrl, apiKey }, providerFetch) : Promise.resolve({ imageModels: [], languageModels: [] }),
@@ -452,7 +462,7 @@ export async function fetchProviderModels(input: {
     (!thirdParty || isThirdPartyGeminiModel(name)) && !isBanana3Model(name) && !geminiImageName.test(name) && !nonChatName.test(name) &&
     (!methods.length || methods.some((method) => /^(?:generateContent|chat|generateText|createInteraction)$/i.test(method))),
   ).map(({ name }) => name);
-  const imageModels = models.filter(({ name }) => isBanana3Model(name)).map(({ name }) => name);
+  const imageModels = models.filter(({ name }) => isBanana3Model(name) || (thirdParty && isGptImage(name))).map(({ name }) => name);
   // Merge catalogs without inventing aliases. Preserve the exact IDs returned by the
   // provider; prefer the Gemini entry for duplicate IDs where both catalogs agree.
   const mergeIds = (primary: string[], secondary: string[]) => {
@@ -484,7 +494,7 @@ export async function generateThirdPartyChat(
       redirect: 'error', signal: AbortSignal.timeout(360_000),
     });
   } catch {
-    throw new Error('无法连接第三方语言模型，或请求已超时。');
+    throw new Error('无法连接语言模型，或请求已超时。');
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
@@ -492,11 +502,11 @@ export async function generateThirdPartyChat(
       : response.status === 429 ? '请检查额度或限流。'
       : request.image && [400, 415, 422].includes(response.status) ? '此任务需要能读取图片的语言模型，请检查模型是否支持图像输入。'
       : '请检查模型 ID、接口协议和供应商服务状态。';
-    throw new Error(`第三方语言模型请求失败（HTTP ${response.status}）。${hint}`);
+    throw new Error(`语言模型请求失败（HTTP ${response.status}）。${hint}`);
   }
-  const payload = await readBoundedJson(response).catch(() => { throw new Error('第三方语言模型返回了无效的文本响应。'); });
+  const payload = await readBoundedJson(response).catch(() => { throw new Error('语言模型返回了无效的文本响应。'); });
   const message = (payload as { choices?: Array<{ message?: { content?: unknown } }> } | null)?.choices?.[0]?.message;
   const text = typeof message?.content === 'string' ? message.content : '';
-  if (!text.trim()) throw new Error('第三方语言模型未返回文本。');
+  if (!text.trim()) throw new Error('语言模型未返回文本。');
   return text;
 }

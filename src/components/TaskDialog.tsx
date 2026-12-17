@@ -6,6 +6,7 @@ import type { ApiProvider } from '../services/desktopBridge';
 export interface TaskAccess {
   hasApiKey: boolean;
   hasImageModel: boolean;
+  imageModel?: string;
   apiProvider: ApiProvider;
   onOpenSettings: () => void;
 }
@@ -119,7 +120,7 @@ export function TaskFeedback({ hasApiKey, hasImageModel, apiProvider, onOpenSett
   return <div className="task-feedback">
     {error && <p className="task-error" role="alert">{error}</p>}
     {blocked && <p className="task-error">
-      {hasApiKey ? tr('此操作需要 Nano Banana 3 图像模型。', 'This action requires the Nano Banana 3 image model.') : apiProvider !== 'google' ? tr('请配置第三方站点和 API 密钥。', 'Set the third-party site and API key.') : tr('尚未配置 API 密钥。', 'No API key configured.')}{' '}
+      {hasApiKey ? tr('请选择供应商支持的 Nano Banana 3 或 GPT Image 图像模型。', 'Choose a compatible Nano Banana 3 or GPT Image model.') : apiProvider !== 'google' && apiProvider !== 'openai' ? tr('请配置第三方站点和 API 密钥。', 'Set the third-party site and API key.') : tr('尚未配置 API 密钥。', 'No API key configured.')}{' '}
       <button className="task-link" type="button" onClick={onOpenSettings}>{tr('打开设置', 'Open Settings')}</button>
     </p>}
   </div>;

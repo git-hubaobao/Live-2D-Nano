@@ -493,6 +493,22 @@ export class Live2DWebGL2Renderer {
     this.gl.viewport(0, 0, w, h);
   }
 
+  public captureCardFrame(model: AvatarModel): Blob | null {
+    const s = this.lastRenderSnapshot;
+    if (!s || s.model !== model || !this.activeOrdered.length || this.gl.isContextLost()) return null;
+    const { width, height } = this.canvas;
+    try {
+      this.resize(1024, 1536, 1);
+      this.render(model, s.params, s.phys, { panX: 0, panY: 0, zoom: 1 },
+        { ...s.options, showMesh: false, highlightedPartId: null });
+      const raw = atob(this.canvas.toDataURL('image/png').split(',')[1]);
+      return new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], { type: 'image/png' });
+    } finally {
+      this.resize(width, height, 1);
+      this.render(s.model, s.params, s.phys, s.camera, s.options);
+    }
+  }
+
   public captureSnapshot(): string {
     if (this.lastRenderSnapshot) {
       const s = this.lastRenderSnapshot;

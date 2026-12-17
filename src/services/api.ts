@@ -1,8 +1,35 @@
-import { BANANA3_MODEL_ID, isBanana3Model, PORTRAIT_DOWNLOAD_MS, portraitTimeoutMs, type PortraitImageSize } from '../types/portrait';
+import { BANANA3_MODEL_ID, supportsImageModel, OPENAI_IMAGE_MODELS, OPENAI_VISION_MODEL, PORTRAIT_DOWNLOAD_MS, portraitTimeoutMs, type PortraitImageSize } from '../types/portrait';
 import { getDesktopBridge, type ApiProvider, type DesktopApiSettings } from './desktopBridge';
 import type { AvatarLandmarks, DecomposeProgressEvent, PartRole, RigPart } from '../types/rig';
 
+import type { CardJobInput, CardJobResult } from '../holo/contracts';
+
+export async function runCardJob(input: CardJobInput, signal: AbortSignal): Promise<CardJobResult> {
+  const headers = await buildRequestHeaders();
+  signal.throwIfAborted();
+  const deadline = AbortSignal.timeout(portraitTimeoutMs(input.imageSize ?? '1K') + 15000);
+  try {
+    const response = await fetch('/api/holo/generate', {
+      method: 'POST', headers, body: JSON.stringify(input), signal: AbortSignal.any([signal, deadline]),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'HTTP ' + response.status);
+    if (data?.jobId !== input.jobId || !Array.isArray(data.warnings) || !Array.isArray(data.images)
+        || !data.images.length || data.images.length > 12
+        || !data.images.every((image: any) => /^data:image\/(png|jpeg|webp);base64,/.test(image?.dataUrl))) {
+      throw new Error('无效的卡片结果 / Invalid card response');
+    }
+    return data;
+  } catch (error) {
+    signal.throwIfAborted();
+    if (deadline.aborted) throw new Error('响应超时，请先核对任务记录。 / Timeout. Check provider history.');
+    if (error instanceof SyntaxError || error instanceof TypeError) throw new Error('无法读取卡片响应 / Invalid card response');
+    throw error;
+  }
+}
+
 export interface StoredApiConfig {
+  provider?: 'openai' | 'google';
   apiKey: string;
   imageModel: string;
   visionModel: string;
@@ -16,20 +43,24 @@ export const DEFAULT_API_CONFIG: StoredApiConfig = {
   visionModel: 'gemini-4-hydrogen',
 };
 
-export function loadApiConfig(): StoredApiConfig {
+export function loadApiConfig(selection?: 'google' | 'openai'): StoredApiConfig {
   if (getDesktopBridge()) return { ...DEFAULT_API_CONFIG };
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_API_CONFIG };
+    const provider = selection ?? (localStorage.getItem(STORAGE_KEY + '_active') === 'openai' ? 'openai' : 'google');
+    const openai = provider === 'openai';
+    const defaults = openai ? {provider, apiKey: '', imageModel: OPENAI_IMAGE_MODELS[0], visionModel: OPENAI_VISION_MODEL} : DEFAULT_API_CONFIG;
+    const raw = localStorage.getItem(openai ? STORAGE_KEY + '_openai' : STORAGE_KEY);
+    if (!raw) return { ...defaults };
     const parsed = JSON.parse(raw);
     return {
+      ...(openai && {provider}),
       apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
-      imageModel: isBanana3Model(parsed.imageModel)
+      imageModel: supportsImageModel(provider, parsed.imageModel)
         ? parsed.imageModel.trim()
-        : DEFAULT_API_CONFIG.imageModel,
+        : defaults.imageModel,
       visionModel: typeof parsed.visionModel === 'string' && parsed.visionModel.trim()
         ? parsed.visionModel.trim()
-        : DEFAULT_API_CONFIG.visionModel,
+        : defaults.visionModel,
     };
   } catch {
     return { ...DEFAULT_API_CONFIG };
@@ -38,12 +69,15 @@ export function loadApiConfig(): StoredApiConfig {
 
 export function saveApiConfig(cfg: StoredApiConfig): void {
   if (getDesktopBridge()) throw new Error('Use the desktop bridge to save API settings');
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+  const provider = cfg.provider ?? 'google';
+  localStorage.setItem(provider === 'openai' ? STORAGE_KEY + '_openai' : STORAGE_KEY, JSON.stringify(cfg));
+  localStorage.setItem(STORAGE_KEY + '_active', provider);
 }
 
 function buildHeaders(cfg: StoredApiConfig): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (cfg.apiKey.trim()) headers['x-gemini-api-key'] = cfg.apiKey.trim();
+  if (cfg.provider === 'openai') headers['x-nano-api-provider'] = 'openai';
+  if (cfg.apiKey.trim()) headers[cfg.provider === 'openai' ? 'x-openai-api-key' : 'x-gemini-api-key'] = cfg.apiKey.trim();
   if (cfg.imageModel.trim()) headers['x-image-model'] = cfg.imageModel.trim();
   if (cfg.visionModel.trim()) headers['x-vision-model'] = cfg.visionModel.trim();
   return headers;
@@ -56,7 +90,7 @@ async function buildRequestHeaders(saved?: DesktopApiSettings): Promise<Record<s
   if (!desktop) return buildHeaders(loadApiConfig());
   const settings = saved ?? await desktop.getApiSettings?.();
   if (!settings) throw new Error('API requests are only available in the desktop workbench');
-  if (settings.provider !== 'google' && !settings.baseUrl) throw new Error(PROVIDER_URL_MISSING);
+  if (settings.provider !== 'google' && settings.provider !== 'openai' && !settings.baseUrl) throw new Error(PROVIDER_URL_MISSING);
   if (!settings.hasKey) throw new Error('Set the API key in desktop API settings first');
   // The main process authorizes this same-origin request. No Key or provider credentials
   // pass through renderer request headers or the request body.
@@ -87,8 +121,8 @@ export async function checkApiHealth(): Promise<ApiHealth> {
   return {
     ok: Boolean(json.ok),
     hasServerKey: Boolean(json.hasServerKey),
-    hasKey: Boolean(local.apiKey.trim() || json.hasServerKey),
-    provider: 'google',
+    hasKey: Boolean(local.apiKey.trim() || (local.provider !== 'openai' && json.hasServerKey)),
+    provider: local.provider ?? 'google',
     imageModel: local.imageModel || json.imageModel || DEFAULT_API_CONFIG.imageModel,
     visionModel: local.visionModel || json.visionModel || DEFAULT_API_CONFIG.visionModel,
   };
@@ -187,7 +221,7 @@ export async function decomposeCharacterStreamApi(
       if (!line) continue;
       const payload = JSON.parse(line.slice(6));
       if (payload.stage === 'error' || payload.error) {
-        throw new Error(payload.error || 'Nano Banana 3 拆件异常中断');
+        throw new Error(payload.error || '拆件异常中断');
       }
       if (payload.stage === 'complete') {
         finalResult = {
