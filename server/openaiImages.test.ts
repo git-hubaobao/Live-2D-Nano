@@ -20,15 +20,15 @@ const config: GeminiConfig = {
   baseUrl: 'https://ignored.invalid',
 }
 
-test('official catalog never probes Google or a custom host and separates vision from images', async () => {
+test('official catalog separates image IDs without restricting language model families', async () => {
   const result = await fetchProviderModels({ ...config, provider: 'openai' }, async (url, init) => {
     assert.equal(String(url), 'https://api.openai.com/v1/models')
     assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer ' + config.apiKey)
     return Response.json({
-      data: [...OPENAI_IMAGE_MODELS, 'gpt-5-mini', 'gpt-image-3', 'banana3'].map((id) => ({ id })),
+      data: [...OPENAI_IMAGE_MODELS, 'gpt-5-mini', 'gpt-image-3', 'banana3', 'custom-lm'].map((id) => ({ id })),
     })
   })
-  assert.deepEqual(result, { imageModels: OPENAI_IMAGE_MODELS, languageModels: ['gpt-5-mini'] })
+  assert.deepEqual(result, { imageModels: OPENAI_IMAGE_MODELS, languageModels: ['gpt-5-mini', 'custom-lm'] })
   assert.equal(supportsImageModel('google', 'gpt-image-2'), false)
   assert.equal(supportsImageModel('third-party', 'vendor/gpt-image-2.5'), true)
   assert.equal(supportsImageModel('openai', 'gpt-image-2.6'), false)

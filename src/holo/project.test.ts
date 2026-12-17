@@ -34,7 +34,10 @@ test('music samples import as independent projects with opposing depths and a cu
     const zip = new Blob([new Uint8Array(bytes)])
     const { project, assets } = await importProject(zip)
     assert.equal(project.title, title)
-    assert.deepEqual([project.width, project.height], [1024, 1536])
+    const landscape = title === 'A2O'
+    assert.deepEqual([project.width, project.height], landscape ? [1536, 1024] : [1024, 1536])
+    const cover = await sharp(await readFile(new URL(`../../public/presets/cards/${title}.webp`, import.meta.url))).metadata()
+    assert.deepEqual([cover.width, cover.height], landscape ? [384, 256] : [256, 384])
     for (const asset of Object.values(project.assets))
       assert.equal(asset.width * project.height, asset.height * project.width)
     const roundTrip = await importProject(await exportProject({project, assets}, blob))
@@ -54,7 +57,18 @@ test('music samples import as independent projects with opposing depths and a cu
       .resize(project.width, project.height).extractChannel('alpha').raw().toBuffer()
     const [border, subject] = await Promise.all([alpha('frame'), alpha('subject')])
     assert.equal(border[(project.height / 2) * project.width + project.width / 2], 0)
-    assert.ok(border.some((v, i) => v > 180 && subject[i] > 180), 'subject overlaps frame')
+    if (landscape) {
+      const { width, height } = project
+      assert.ok(subject[(height / 2) * width + width / 2] > 180, 'group visible at center')
+      assert.ok(subject.every((v, i) => {
+        if (v <= 180) return true
+        const x = i % width
+        const y = Math.floor(i / width)
+        return x > width * 0.02 && x < width * 0.98 && y > height * 0.02 && y < height * 0.98
+      }), 'group stays within the landscape card margins')
+    } else {
+      assert.ok(border.some((v, i) => v > 180 && subject[i] > 180), 'subject overlaps frame')
+    }
     assert.ok(border.some((v, i) => v > 180 && subject[i] === 0), 'frame visible outside subject')
     assert.equal(depth('subject'), depth('lineart'))
     assert.equal(depth('back'), 0)

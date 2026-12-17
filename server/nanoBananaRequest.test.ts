@@ -90,7 +90,7 @@ test('Google model list distinguishes failed preconditions from an invalid key',
 });
 
 
-test('third-party discovery merges Gemini image/text and OpenAI language catalogs without listing other modalities', async () => {
+test('third-party discovery keeps language models across both catalogs and separates media', async () => {
   const requests: string[] = [];
   const result = await fetchProviderModels({ provider: 'apilink', baseUrl: 'https://relay.example.test/prefix/v1/', apiKey: FIXTURE_KEY }, async (input, init) => {
     const url = String(input);
@@ -122,7 +122,49 @@ test('third-party discovery merges Gemini image/text and OpenAI language catalog
     ] });
   });
   assert.deepEqual(requests, ['https://relay.example.test/prefix/v1beta/models', 'https://relay.example.test/prefix/v1/models']);
-  assert.deepEqual(result, { imageModels: ['gemini-nano-banana-3', 'gpt-image-2'], languageModels: ['models/gemini-flash', 'gpt-text', 'vendor/deepseek-chat', 'gemini-chat-only'] });
+  assert.deepEqual(result, { imageModels: ['gemini-nano-banana-3', 'gpt-image-2'], languageModels: [
+    'models/gemini-flash', 'gpt-text', 'vendor/deepseek-chat', 'gemini-flash', 'gemini-chat-only',
+  ] });
+});
+
+test('language picker follows more than 20 pages per protocol and deduplicates only exact IDs', async () => {
+  const result = await fetchProviderModels({ provider: 'third-party', baseUrl: 'https://relay.example.test', apiKey: FIXTURE_KEY }, async input => {
+    const url = new URL(String(input));
+    const google = url.pathname.startsWith('/v1beta/');
+    const page = Number(url.searchParams.get(google ? 'pageToken' : 'after') || 1);
+    const next = String(page + 1);
+    return google
+      ? Response.json({ models: [{ name: 'models/vendor-' + page, supportedGenerationMethods: ['custom'] }], ...(page < 25 && { nextPageToken: next }) })
+      : Response.json({ data: ['gpt-6-sol', { id: 'vendor-' + page, supported_endpoint_types: ['responses'] }, {}, null, ''], has_more: page < 25, last_id: next });
+  });
+  assert.equal(result.languageModels.length, 51);
+  assert(result.languageModels.includes('models/vendor-25'));
+  assert(result.languageModels.includes('vendor-25'));
+  assert.equal(result.partial, undefined);
+});
+
+test('language models can understand pictures but media-only outputs and specialized endpoints are excluded', async () => {
+  const result = await fetchProviderModels({ provider: 'third-party', baseUrl: 'https://relay.example.test', apiKey: FIXTURE_KEY }, async input =>
+    String(input).includes('/v1beta/') ? Response.json({ models: [
+      { name: 'models/custom-a', supportedGenerationMethods: ['embedContent'] },
+      { name: 'models/custom-b', supportedGenerationMethods: ['generateImages'] },
+      { name: 'models/opaque-c' },
+      { name: 'models/gemini-flash', inputModalities: ['TEXT', 'IMAGE'], outputModalities: ['TEXT'] },
+    ] }) : Response.json({ data: [
+      'gpt-6-sol', 'vendor/qwen-vl', 'deepseek-chat', 'claude-sonnet', 'vendor/nano-banana-pro',
+      'sora-2', 'kling-v2', 'veo3', 'flux.1', 'wan2.2-i2v', 'whisper-1', 'gpt-4o-mini-tts', 'text-embedding-3-small',
+      { id: 'opaque-a', architecture: { output_modalities: ['image'] } },
+      { id: 'custom-b' },
+      { id: 'opaque-b', model_type: 'reranker' },
+      { id: 'opaque-c', supported_endpoint_types: ['openai', 'video-generation'] },
+      { id: 'vendor/my-llm', supported_endpoint_types: ['responses'], input_modalities: ['image', 'text'] },
+    ] }));
+  assert.deepEqual(result.languageModels, ['models/gemini-flash', 'gpt-6-sol', 'vendor/qwen-vl', 'deepseek-chat', 'claude-sonnet', 'vendor/my-llm']);
+});
+
+test('model discovery stops when a pagination cursor repeats', async () => {
+  await assert.rejects(fetchProviderModels({ provider: 'openai', apiKey: FIXTURE_KEY }, async () =>
+    Response.json({ data: ['repeated'], has_more: true })), /分页/);
 });
 
 test('third-party discovery works with one protocol and retains errors when both reject', async () => {
@@ -206,7 +248,9 @@ test('Banana 3 can be discovered in the OpenAI catalog alone, without renaming t
       { id: 'gemini-3.1-flash-image' }, { id: 'banana30' , supported_endpoint_types: ['image-generation'] },
       { id: 'custom-vision-model', supported_endpoint_types: ['openai'] },
     ] }));
-  assert.deepEqual(result, { imageModels: [alias, 'banana3'], languageModels: ['custom-vision-model'], partial: true });
+  assert.deepEqual(result, { imageModels: [alias, 'banana3'], languageModels: [
+    'custom-vision-model',
+  ], partial: true });
   await generateThirdPartyContent({ ...config, providerFetch: async (input) => {
     assert.equal(String(input), 'https://relay.example.test/v1beta/models/Partner%2FNano_Banana3:generateContent');
     return Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: 'dGVzdA==', mimeType: 'image/png' } }] } }] });

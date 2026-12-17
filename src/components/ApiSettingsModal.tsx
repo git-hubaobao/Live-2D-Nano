@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, KeyRound, Loader2, ShieldCheck, X } from 'lu
 import { DEFAULT_API_CONFIG, loadApiConfig, saveApiConfig, testConnectionApi } from '../services/api';
 import { getDesktopBridge, type ApiProvider, type DesktopApiSettings } from '../services/desktopBridge';
 import { useI18n } from '../i18n';
-import { OPENAI_IMAGE_MODELS, OPENAI_VISION_MODEL, supportsImageModel } from '../types/portrait';
+import { isLanguageModelId, OPENAI_IMAGE_MODELS, OPENAI_VISION_MODEL, supportsImageModel } from '../types/portrait';
 import { NetworkSettings } from './NetworkSettings';
 
 interface ApiSettingsModalProps {
@@ -125,16 +125,22 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
         }
         if (cancelled) return;
         const loaded = {...defaults};
+        const catalogs = {...emptyProviderModels};
         for (const id of Object.keys(profiles) as UiProvider[]) {
           const item = profiles[id];
+          if (item.languageModels?.length) {
+            catalogs[id] = { ...catalogs[id], languageModels: item.languageModels.filter(isLanguageModelId) };
+          }
           loaded[id] = {
             imageModel: supportsImageModel(id, item.imageModel) ? item.imageModel : defaults[id].imageModel,
-            languageModel: item.languageModel || item.visionModel || defaults[id].languageModel,
+            languageModel: [item.languageModel, item.visionModel].find(isLanguageModelId)
+              || catalogs[id].languageModels[0] || defaults[id].languageModel,
           };
         }
         setSaved({active, byProvider: profiles});
         setProvider(active);
         setModels(loaded);
+        setProviderModels(catalogs);
         setBaseUrls({google: '', openai: '', 'third-party': profiles['third-party'].baseUrl || ''});
       } catch {
         if (!cancelled) setReadFailed(true);
@@ -211,8 +217,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
         languageModel: chooseModel(next.languageModels, ids.languageModel, defaults[provider].languageModel || DEFAULT_API_CONFIG.visionModel),
       });
       setProviderModels((draft) => ({ ...draft, [provider]: next }));
-      const count = tr('已获取 ' + next.imageModels.length + ' 个图像模型、' + next.languageModels.length + ' 个语言模型。',
-        'Loaded ' + next.imageModels.length + ' image and ' + next.languageModels.length + ' language models.');
+      const count = tr('语言模型可选 ' + next.languageModels.length + ' 项，图像模型可选 ' + next.imageModels.length + ' 项。',
+        'Language options: ' + next.languageModels.length + '. Image options: ' + next.imageModels.length + '.');
       setResult({ ok: !response.partial, msg: response.partial ? count + tr(' 有一类接口未返回模型列表。', ' One of the catalog endpoints failed.') : count });
     } catch (err) {
       if (modelRequestRef.current !== request) return;
@@ -233,6 +239,15 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
     request?.abort();
     setFetchingModels(false);
     onClose();
+  };
+
+  const changeKey = (value: string, clear = false) => {
+    setKeyDrafts((draft) => ({ ...draft, [provider]: value }));
+    setClearKeys((draft) => ({ ...draft, [provider]: clear }));
+    if (providerModels[provider].loaded || providerSaved?.languageModels?.length) {
+      setProviderModels((draft) => ({ ...draft, [provider]: emptyProviderModels[provider] }));
+      setCurrentModels({ languageModel: !siteChanged && isLanguageModelId(savedLanguageModel) ? savedLanguageModel : defaults[provider].languageModel });
+    } else setResult(null);
   };
 
   const changeThirdPartySite = (value: string) => {
@@ -272,6 +287,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
           provider: toLegacyProvider(provider),
           imageModel: draft.imageModel,
           visionModel: draft.visionModel,
+          ...(providerModels[provider].loaded && { languageModels: providerModels[provider].languageModels }),
           ...(isThirdParty ? { baseUrl: baseUrls[provider].trim(), languageModel: draft.visionModel } : {}),
           ...(clearKey ? { clearKey: true } : draft.apiKey ? { apiKey: draft.apiKey } : {}),
         } as Parameters<typeof desktop.saveApiSettings>[0]);
@@ -290,7 +306,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
   const renderModelSelect = (field: keyof ModelIds, label: string, options: string[], placeholder: string) => {
     const available = withCurrentOption(options, ids[field]);
     return (
-      <label className="block text-xs font-semibold">
+      <label className="block min-w-0 text-xs font-semibold">
         {label}
         <select
           value={ids[field]}
@@ -343,9 +359,9 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
               </label>
               <label className="block text-xs font-semibold">
                 {tr('API Key', 'API Key')}
-                <input type="password" value={keyDrafts[provider]} autoComplete="new-password" spellCheck={false} disabled={disabled || clearKey} onChange={(event) => { setKeyDrafts((draft) => ({ ...draft, [provider]: event.target.value })); setResult(null); }} placeholder={hasSavedKey ? tr('已保存，留空保留原密钥', 'Saved; leave blank to keep the existing key') : tr('填写供应商 Key', 'Enter provider key')} className={`${fieldClass} mt-1.5`} />
+                <input type="password" value={keyDrafts[provider]} autoComplete="new-password" spellCheck={false} disabled={disabled || clearKey} onChange={(event) => changeKey(event.target.value)} placeholder={hasSavedKey ? tr('已保存，留空保留原密钥', 'Saved; leave blank to keep the existing key') : tr('填写供应商 Key', 'Enter provider key')} className={`${fieldClass} mt-1.5`} />
               </label>
-              {hasSavedKey && <label className="flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" checked={clearKey} disabled={disabled} onChange={(event) => { setClearKeys((draft) => ({ ...draft, [provider]: event.target.checked })); if (event.target.checked) setKeyDrafts((draft) => ({ ...draft, [provider]: '' })); setResult(null); }} />{tr('保存时清除已保存的密钥', 'Remove the existing key on save')}</label>}
+              {hasSavedKey && <label className="flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" checked={clearKey} disabled={disabled} onChange={(event) => changeKey('', event.target.checked)} />{tr('保存时清除已保存的密钥', 'Remove the existing key on save')}</label>}
               {siteChanged && hasSavedKey && <p className="text-[11px] text-studio-muted">{tr('站点已更改，请填入这个站点的 Key。', 'Site changed. Enter a key for this site.')}</p>}
             </div>
           )}
@@ -355,9 +371,9 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({ open, hasSer
           {!isThirdParty && (
             <div>
               <label htmlFor="api-settings-google-key" className="block text-xs font-semibold mb-1.5">{provider === 'openai' ? 'OpenAI API Key' : 'Google Gemini API Key'}</label>
-              <input id="api-settings-google-key" type="password" value={keyDrafts[provider]} autoComplete="new-password" spellCheck={false} disabled={disabled || clearKeys[provider]} onChange={(event) => { setKeyDrafts((draft) => ({ ...draft, [provider]: event.target.value })); setResult(null); }} placeholder={hasSavedKey ? tr('已保存，留空保留原密钥', 'Saved; leave blank to keep the existing key') : ''} className={fieldClass} />
+              <input id="api-settings-google-key" type="password" value={keyDrafts[provider]} autoComplete="new-password" spellCheck={false} disabled={disabled || clearKeys[provider]} onChange={(event) => changeKey(event.target.value)} placeholder={hasSavedKey ? tr('已保存，留空保留原密钥', 'Saved; leave blank to keep the existing key') : ''} className={fieldClass} />
               {desktop && <p className="text-[11px] text-studio-muted mt-1">{tr('密钥由桌面应用在本机加密保存，不写入网页存储。', 'The desktop app encrypts the key locally; it is never written to browser storage.')}</p>}
-              {hasSavedKey && <label className="mt-2 flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" checked={clearKeys[provider]} disabled={disabled} onChange={(event) => { setClearKeys((draft) => ({ ...draft, [provider]: event.target.checked })); if (event.target.checked) setKeyDrafts((draft) => ({ ...draft, [provider]: '' })); setResult(null); }} />{tr('保存时清除已保存的密钥', 'Remove the existing key on save')}</label>}
+              {hasSavedKey && <label className="mt-2 flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" checked={clearKeys[provider]} disabled={disabled} onChange={(event) => changeKey('', event.target.checked)} />{tr('保存时清除已保存的密钥', 'Remove the existing key on save')}</label>}
             </div>
           )}
 

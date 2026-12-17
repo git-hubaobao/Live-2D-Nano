@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { isBanana3Model, isGptImage, supportsImageModel, PORTRAIT_DOWNLOAD_MS } from '../src/types/portrait.js';
+import { isBanana3Model, isGptImage, isLanguageModelId, supportsImageModel, PORTRAIT_DOWNLOAD_MS } from '../src/types/portrait.js';
 import { setTimeout as delay } from 'node:timers/promises';
 
 export const OPENAI_SITE = 'https://api.openai.com';
@@ -226,6 +226,7 @@ async function requestGeminiContent(
 }
 
 export type GeminiCompatibleModel = {
+  language?: boolean;
   name: string;
   displayName: string;
   supportedGenerationMethods: string[];
@@ -339,7 +340,8 @@ export async function fetchGeminiCompatibleModels(input: {
   const models: GeminiCompatibleModel[] = [];
   const seen = new Set<string>();
   let pageToken = '';
-  for (let page = 0; page < MAX_MODEL_PAGES; page++) {
+  while (true) {
+    signal.throwIfAborted();
     const url = new URL(baseUrl + '/v1beta/models');
     if (pageToken) url.searchParams.set('pageToken', pageToken);
     const payload = await getModelPage(url, { 'x-goog-api-key': input.apiKey.trim() }, providerFetch, signal, provider === 'google' ? 'google' : 'third-party');
@@ -347,6 +349,7 @@ export async function fetchGeminiCompatibleModels(input: {
     for (const item of payload.models) {
       if (!isModelId(item?.name)) continue;
       models.push({
+        language: isLanguageEntry(item.name, item),
         name: item.name,
         displayName: typeof item.displayName === 'string' ? item.displayName.slice(0, 250) : item.name,
         supportedGenerationMethods: Array.isArray(item.supportedGenerationMethods)
@@ -357,10 +360,7 @@ export async function fetchGeminiCompatibleModels(input: {
     if (typeof payload.nextPageToken !== 'string' || !payload.nextPageToken) return { models };
     pageToken = nextModelCursor(payload.nextPageToken, seen);
   }
-  throw new Error('模型列表页数超出安全上限。');
 }
-
-const MAX_MODEL_PAGES = 20;
 
 function nextModelCursor(cursor: string, seen: Set<string>): string {
   if (cursor.length > 2048 || seen.has(cursor)) throw new Error('模型列表分页信息无效。');
@@ -396,44 +396,47 @@ export function isThirdPartyGeminiModel(model: string): boolean {
   return /^(?:models\/)?(?:gemini-|nano[-_. ]?banana)/i.test(model);
 }
 
-const geminiImageName = /^(?:models\/)?(?:(?:gemini-)?nano[-_. ]?banana|gemini-[\w.-]*image)/i;
-const nonChatName = /(?:^|[\/_. -])(?:embedding|embed|tts|speech|audio|live|realtime|image|video|rerank|moderation|transcri(?:be|ption))(?:$|[\/_. -])|(?:^|\/)(?:dall-e|flux|sdxl|stable-diffusion|imagen|seedream|seedance|wan[\d.-]|veo|whisper|bge|text-embedding)/i;
-const explicitChatEndpoint = /^(?:chat(?:[-_ ]?completions?)?|(?:\/v1)?\/chat\/completions|openai[-_ ]chat)$/i;
-const nonChatEndpoint = /image[-_ /]?generat|image[-_ /]?edit|video|speech|audio|embedd|rerank|moderation|tts/i;
 const distinct = (names: string[]) => [...new Set(names)];
 
-function isOpenAIChatModel(item: any): boolean {
-  if (!isModelId(item?.id) || isBanana3Model(item.id)) return false;
-  const types: string[] = Array.isArray(item.supported_endpoint_types)
-    ? item.supported_endpoint_types.filter((type: unknown): type is string => typeof type === 'string') : [];
-  // Trust explicit chat capability even for models with multiple modalities. With generic or
-  // absent metadata, omit clearly non-chat IDs rather than guessing a list of supported families.
-  if (types.some((type) => explicitChatEndpoint.test(type))) return true;
-  if (geminiImageName.test(item.id) || nonChatName.test(item.id) || types.some((type) => nonChatEndpoint.test(type))) return false;
-  return !types.length || types.some((type) => /^openai$/i.test(type));
+function isLanguageEntry(id: string, item: any): boolean {
+  if (!isLanguageModelId(id)) return false;
+  const strings = (...fields: unknown[]) => fields.flat().filter((s): s is string => typeof s === 'string');
+  const outputs = strings(item.output_modalities, item.outputModalities, item.architecture?.output_modalities);
+  if (outputs.length && !outputs.some(s => /^text$/i.test(s))) return false;
+  const types = strings(item.model_type, item.type, item.task, item.category, item.mode);
+  const methods = strings(item.supported_endpoint_types, item.supportedGenerationMethods, item.endpoints);
+  const specialized = /image|video|speech|voice|audio|embed|rerank|moderation|tts|transcri|music|predictLongRunning|^asr$/i;
+  if (types.some(t => specialized.test(t) && !/image[-_]to[-_]text/i.test(t))) return false;
+  if (methods.some(t => /chat|responses|messages|generateText|text[-_]generation/i.test(t))) return true;
+  return !methods.some(t => specialized.test(t));
 }
 
-async function fetchOpenAICompatibleModels(config: { baseUrl: string; apiKey: string }, providerFetch: typeof fetch): Promise<{ imageModels: string[]; languageModels: string[] }> {
+async function fetchOpenAICompatibleModels(config: { baseUrl: string; apiKey: string }, providerFetch: typeof fetch) {
   const signal = AbortSignal.timeout(20_000);
   const imageModels: string[] = [];
   const languageModels: string[] = [];
+  const excluded = new Set<string>();
   const seen = new Set<string>();
   let cursor = '';
-  for (let page = 0; page < MAX_MODEL_PAGES; page++) {
+  while (true) {
+    signal.throwIfAborted();
     const url = new URL(config.baseUrl + '/v1/models');
     if (cursor) url.searchParams.set('after', cursor);
     const payload = await getModelPage(url, { Authorization: 'Bearer ' + config.apiKey }, providerFetch, signal, 'third-party');
     if (!Array.isArray(payload.data)) throw new Error('语言模型列表格式无效。');
     for (const item of payload.data) {
-      if (isModelId(item?.id) && (isBanana3Model(item.id) || isGptImage(item.id))) imageModels.push(item.id);
-      else if (isOpenAIChatModel(item)) languageModels.push(item.id);
+      const id = typeof item === 'string' ? item : item?.id;
+      if (!isModelId(id)) continue;
+      if (isLanguageEntry(id, item)) languageModels.push(id);
+      else excluded.add(id.replace(/^models\//i, ''));
+      if (isBanana3Model(id) || isGptImage(id)) imageModels.push(id);
     }
-    if (payload.has_more !== true) return { imageModels, languageModels };
-    const next = payload.last_id ?? payload.data.at(-1)?.id;
+    if (payload.has_more !== true) return { imageModels, languageModels, excluded };
+    const last = payload.data.at(-1);
+    const next = payload.last_id ?? (typeof last === 'string' ? last : last?.id);
     if (typeof next !== 'string' || !next) throw new Error('语言模型分页信息无效。');
     cursor = nextModelCursor(next, seen);
   }
-  throw new Error('语言模型列表页数超出安全上限。');
 }
 
 export async function fetchProviderModels(input: {
@@ -447,21 +450,21 @@ export async function fetchProviderModels(input: {
     const catalog = await fetchOpenAICompatibleModels({baseUrl: OPENAI_SITE, apiKey}, providerFetch);
     return {
       imageModels: distinct(catalog.imageModels.filter(id => supportsImageModel('openai', id))),
-      languageModels: distinct(catalog.languageModels.filter(id => /^(?:gpt-|o[134](?:-|$))/.test(id))),
+      languageModels: distinct(catalog.languageModels),
     };
   }
   const [gemini, chat] = await Promise.allSettled([
     fetchGeminiCompatibleModels({ ...input, baseUrl, apiKey }, providerFetch),
-    baseUrl ? fetchOpenAICompatibleModels({ baseUrl, apiKey }, providerFetch) : Promise.resolve({ imageModels: [], languageModels: [] }),
+    baseUrl ? fetchOpenAICompatibleModels({ baseUrl, apiKey }, providerFetch) : Promise.resolve({ imageModels: [], languageModels: [], excluded: new Set<string>() }),
   ]);
   if (gemini.status === 'rejected' && (!thirdParty || chat.status === 'rejected')) {
     throw new Error(chat.status === 'rejected' ? 'Gemini：' + gemini.reason.message + ' 语言模型：' + chat.reason.message : gemini.reason.message);
   }
   const models = gemini.status === 'fulfilled' ? gemini.value.models : [];
-  const languageModels = models.filter(({ name, supportedGenerationMethods: methods }) =>
-    (!thirdParty || isThirdPartyGeminiModel(name)) && !isBanana3Model(name) && !geminiImageName.test(name) && !nonChatName.test(name) &&
-    (!methods.length || methods.some((method) => /^(?:generateContent|chat|generateText|createInteraction)$/i.test(method))),
-  ).map(({ name }) => name);
+  // A gateway may advertise the same media-only model without metadata in its other catalog.
+  const excluded = chat.status === 'fulfilled' ? chat.value.excluded : new Set<string>();
+  for (const model of models) if (!model.language) excluded.add(model.name.replace(/^models\//i, ''));
+  const languageModels = [...models.map(({ name }) => name), ...(chat.status === 'fulfilled' ? chat.value.languageModels : [])];
   const imageModels = models.filter(({ name }) => isBanana3Model(name) || (thirdParty && isGptImage(name))).map(({ name }) => name);
   // Merge catalogs without inventing aliases. Preserve the exact IDs returned by the
   // provider; prefer the Gemini entry for duplicate IDs where both catalogs agree.
@@ -472,7 +475,7 @@ export async function fetchProviderModels(input: {
   const partial = thirdParty && (gemini.status === 'rejected' || chat.status === 'rejected');
   return {
     imageModels: mergeIds(imageModels, chat.status === 'fulfilled' ? chat.value.imageModels : []),
-    languageModels: mergeIds(languageModels, chat.status === 'fulfilled' ? chat.value.languageModels : []),
+    languageModels: distinct(languageModels.filter(id => !excluded.has(id.replace(/^models\//i, '')))),
     ...(partial && { partial: true }),
   };
 }

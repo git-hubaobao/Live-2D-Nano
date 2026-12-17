@@ -1,6 +1,7 @@
 export type ApiProvider = 'google' | 'openai' | 'third-party' | 'apilink';
 
 export interface DesktopApiSettings {
+  languageModels?: string[];
   provider: ApiProvider;
   hasKey: boolean;
   baseUrl?: string;
@@ -9,6 +10,7 @@ export interface DesktopApiSettings {
 }
 
 export interface DesktopApiSettingsInput {
+  languageModels?: string[];
   provider: ApiProvider;
   baseUrl?: string;
   imageModel: string;

@@ -4,11 +4,11 @@
 
 ## 安装与校验
 
-1. 在 Releases 的 **Assets** 下载 `PhotoCut-Setup-1.2.0-x64.exe` 和 `SHA256SUMS.txt`，不要下载下方的 Source code 当安装包。
+1. 在 Releases 的 **Assets** 下载 `PhotoCut-Setup-1.2.1-x64.exe` 和 `SHA256SUMS.txt`，不要下载下方的 Source code 当安装包。
 2. 在下载目录打开 PowerShell，运行下面两条命令。忽略大小写，确认两行中的 64 位哈希值一致。如果不一致，请勿运行，重新下载。
 
    ```powershell
-   (Get-FileHash -Algorithm SHA256 .\PhotoCut-Setup-1.2.0-x64.exe).Hash
+   (Get-FileHash -Algorithm SHA256 .\PhotoCut-Setup-1.2.1-x64.exe).Hash
    Get-Content .\SHA256SUMS.txt
    ```
 
@@ -18,7 +18,7 @@
 
 安装后启动 PhotoCut。使用源码构建的目录版时，打开 `release/PhotoCut.exe`。程序保留原有角色库、卡片草稿和本机 API 设置。更新前请退出正在运行的应用。
 
-点顶栏的「全息卡片」，在左侧示例卡里选择胡爆爆、aespa 或 A2O。拖动卡面观察视差，点「翻面」查看卡背，点「展开图层」检查前后关系。示例可以离线编辑。先在「我的卡片」保存重要作品，再换卡。遇到配额错误时先导出 ZIP，勿清空用户数据。图片支持 PNG、JPEG 和静态 WebP，建议每张小于 24 MiB、最长边不超过 8192 像素、总像素不超过 16777216。AI 参考图上限 16 MiB。超出时先压缩或缩小。工程 ZIP 上限 96 MiB，保留应用生成的原始目录和打包方式。
+点顶栏的「全息卡片」，在左侧示例卡里选择胡爆爆、aespa 或横版 A2O。拖动卡面观察视差，点「翻面」查看卡背，点「展开图层」检查前后关系。示例可以离线编辑。先在「我的卡片」保存重要作品，再换卡。遇到配额错误时先导出 ZIP，勿清空用户数据。图片支持 PNG、JPEG 和静态 WebP，建议每张小于 24 MiB、最长边不超过 8192 像素、总像素不超过 16777216。AI 参考图上限 16 MiB。超出时先压缩或缩小。工程 ZIP 上限 96 MiB，保留应用生成的原始目录和打包方式。
 
 使用 Chrome 或 Edge 直接打开导出的 HTML。若显示静态预览，请检查浏览器硬件加速或显卡驱动。静态模式仍可看正背面。手机尺寸验收使用桌面浏览器模拟。真机浏览器可能限制本地 HTML 脚本。API 兼容站点使用桌面设置，Web 版和 Worker 可使用 Google 或自带密钥的 OpenAI 官方接口。
 
@@ -43,7 +43,7 @@
 <img src="images/settings.png" alt="第三方供应商设置：站点、密钥、图像模型、语言模型与网络设置" width="440">
 
 1. Live2D 与全息卡片共用「API 设置」。桌面版的 Google 官方、OpenAI 官方和第三方站点分别保存模型和加密密钥，在任一工作台保存选择后，两边的新任务都使用这份配置。第三方需填写可信站点地址，换站请重新输入密钥。
-2. Google 使用 Nano Banana 3。OpenAI 默认使用 `gpt-image-2.6-sunburst` 和 `gpt-5-mini`，图像模型也可选 2.6 Flare、2.5 Sunburst、2.5 Flare 或已弃用的 `gpt-image-2`。用「获取模型」核对账户列表。请为角色识别选择支持看图的语言模型。第三方使用 GPT Image 时需支持 `/v1/images/generations`、`/v1/images/edits` 及 Base64 图片返回。Nano Banana 3 需要 Gemini `generateContent`。
+2. Google 使用 Nano Banana 3。OpenAI 默认使用 `gpt-image-2.6-sunburst` 和 `gpt-5-mini`，图像模型也可选 2.6 Flare、2.5 Sunburst、2.5 Flare 或已弃用的 `gpt-image-2`。点「获取模型」刷新列表。语言模型下拉框按站点返回的能力和模型名称筛选，保留能看图回答的对话模型，过滤图像、视频、音频生成和向量等专用模型。保存后重启仍可选择已获取的模型。请为角色识别选择支持看图的语言模型。第三方使用 GPT Image 时需支持 `/v1/images/generations`、`/v1/images/edits` 及 Base64 图片返回。Nano Banana 3 需要 Gemini `generateContent`。
 3. 默认跟随系统网络。「网络设置」还支持直连及手动 HTTP、HTTPS 或 SOCKS5 代理。更改后应用网络设置，再保存供应商配置。
 4. 「测试已保存配置」只测试语言接口，可能计费。GPT Image 提供 1K 和 2K 两档。2.5 和 2.6 的人物与拆件请求指定透明 PNG，旧版 2 仅靠提示词请求透明，可能无法取得有效透明层。GPT Image 快速拆件按部件分别请求，分步制卡中的「拆分图层」会发起人物和背景两次请求。
 

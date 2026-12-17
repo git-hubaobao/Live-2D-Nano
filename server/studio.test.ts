@@ -141,12 +141,17 @@ test('third-party credentials cannot be silently carried to a new site', () => {
       decryptString: (data: Buffer) => data.toString(),
     });
     const original = { provider: 'third-party', baseUrl: 'https://one.example.test/v1beta/', imageModel: 'banana', visionModel: 'vision' };
-    settings.save({ ...original, apiKey: 'first-fixture' });
+    const languageModels = ['gpt-6-sol', 'vendor/model', 'models/vendor/model'];
+    settings.save({ ...original, apiKey: 'first-fixture', languageModels });
     settings.save({ ...original, baseUrl: 'https://one.example.test' });
+    assert.deepEqual(settings.readPublic().languageModels, languageModels);
+    assert.equal('languageModels' in settings.readPrivate(), false);
+    assert.equal(settings.readPublic('google').languageModels, undefined);
     assert.throws(() => settings.save({ ...original, baseUrl: 'https://two.example.test' }), /重新输入/);
     assert.equal(settings.readPrivate().apiKey, 'first-fixture');
     settings.save({ ...original, baseUrl: 'https://two.example.test', apiKey: 'second-fixture' });
     assert.equal(settings.readPrivate().apiKey, 'second-fixture');
+    assert.equal(settings.readPublic().languageModels, undefined);
   } finally { rmSync(profile, { recursive: true, force: true }); }
 });
 

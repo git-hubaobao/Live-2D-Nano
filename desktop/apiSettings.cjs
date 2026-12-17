@@ -55,7 +55,10 @@ function createApiSettings(userData, safeStorage) {
   }
 
   function readPublic(provider) {
-    return describe(read(), provider === undefined ? undefined : normalizeProvider(provider));
+    const state = read();
+    const profile = describe(state, provider === undefined ? undefined : normalizeProvider(provider));
+    const { languageModels } = getEntry(state, profile.provider);
+    return profile.hasKey && Array.isArray(languageModels) ? { ...profile, languageModels } : profile;
   }
 
   function encryptionAvailable() {
@@ -98,10 +101,14 @@ function createApiSettings(userData, safeStorage) {
       throw new Error('更换站点 URL 后，请重新输入该站点的 API Key，或明确清除旧 Key。');
     }
     const entry = { ...previous, baseUrl, imageModel, visionModel };
+    if (key || input.clearKey || baseUrl !== (previous.baseUrl || '')) delete entry.languageModels;
     if (input.clearKey === true) delete entry.encryptedKey;
     if (key) {
       if (!encryptionAvailable()) throw new Error('系统加密不可用，未保存 API Key。');
       entry.encryptedKey = safeStorage.encryptString(key).toString('base64');
+    }
+    if (entry.encryptedKey && Array.isArray(input.languageModels)) {
+      entry.languageModels = [...new Set(input.languageModels.map(id => checkedText(id, 250, '语言模型 ID')).filter(Boolean))];
     }
     state.provider = provider;
     state.providers[provider] = entry;

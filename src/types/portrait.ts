@@ -29,6 +29,14 @@ export function isBanana3Model(model: unknown): model is string {
   return typeof model === 'string' && /^(?:[a-z0-9_-]+\/)*(?:gemini[-_.])?(?:nano[-_.]?)?banana[-_.]?3$/i.test(model.trim());
 }
 
+// Catalogs and old saved settings may contain only an ID. Do not restrict LLM vendors.
+const mediaFamily = /(?:^|[/:_. -])(?:nano[-_. ]?banana|banana\d|dall[-_. ]?e|imagen|flux|stable[-_. ]?diffusion|sdxl|midjourney|ideogram|recraft|seedream|seededit|sora|veo|kling|hailuo|seedance|wan\d|runway|vidu|hunyuanvideo|pixverse|pika|suno|udio|lyria|whisper|bge|jimeng|cogview)(?:\d|[/:_. -]|$)/i;
+const nonLanguage = /(?:^|[/:_. -])(?:images?|videos?|music|audio|speech|tts|asr|stt|transcribe|transcription|live|realtime|embeddings?|embed|rerank(?:er)?|moderation|i2v|t2v|t2i|i2i|upscale|inpaint|ocr|3d)(?:\d|[/:_. -]|$)|生图|文生图|文生视频|图生视频|语音合成/i;
+
+export function isLanguageModelId(id: unknown): id is string {
+  return typeof id === 'string' && !!id.trim() && !mediaFamily.test(id) && !nonLanguage.test(id);
+}
+
 export function portraitTimeoutMs(size: PortraitImageSize = '2K'): number {
   return size === '1K' ? 210_000 : size === '8K' ? 360_000 : 270_000;
 }
