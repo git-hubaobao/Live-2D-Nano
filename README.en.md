@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Live2D avatar and holographic card editor</strong></p>
 <p align="center">
-  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe"><strong>Download v1.3.0 for Windows x64</strong></a> · <a href="docs/windows.md">Guide (中文)</a> · <a href="docs/PhotoCut-1.3.0-Manual.pdf">Manual (PDF, Chinese)</a> · <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html">Offline manual (HTML, Chinese)</a> · <a href="README.md">简体中文</a>
+  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/v1.3.1.exe"><strong>Download v1.3.1 for Windows x64</strong></a> · <a href="docs/windows.md">Guide (中文)</a> · <a href="docs/PhotoCut-1.3.1-Manual.pdf">Manual (PDF, Chinese)</a> · <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/PhotoCut-1.3.1-Manual.html">Offline manual (HTML, Chinese)</a> · <a href="README.md">简体中文</a>
 </p>
 
 PhotoCut turns layered artwork into an avatar that mirrors your expressions and speaks along with you. Use the avatar in a stream, a screen recording or a desktop overlay. Capture a pose as a holographic card that anyone can tilt, flip and explore in a browser.
@@ -14,6 +14,10 @@ PhotoCut turns layered artwork into an avatar that mirrors your expressions and 
 <p align="center"><a href="#live2d-avatars">Avatar demo</a> · <a href="#holographic-cards">Card demo</a> · <a href="#export-and-share">Export and share</a></p>
 
 ## Live2D avatars
+
+Switch between Hu Baobao, aespa and A2O in the upper left. The two new full-body chibi avatars are based on the central figures on the original cards, with 35 layers each.
+
+![aespa and A2O full-body avatars](docs/images/live-duo.webp)
 
 **Try expressions and motion.** Select EN in the toolbar. Choose Cursor and move the pointer from side to side to guide the avatar’s gaze. Open Demo → Expressions and try Happy, Surprised and Wink. Then choose Motions → Tilt. This demo works without a camera.
 

@@ -600,7 +600,7 @@ export default function App() {
     let cancelled = false;
     (async () => {
       try {
-        const urls = ['/presets/hubaobao/rig.json'];
+        const urls = ['/presets/hubaobao/rig.json', '/presets/aespa/rig.json', '/presets/A2O/rig.json'];
         const loadedList: AvatarModel[] = [];
         for (const url of urls) {
           try {
@@ -1341,7 +1341,9 @@ export default function App() {
         <div className="flex items-center gap-1">
           {visibleBuiltInPresets.map((preset) => {
             const active = model.id === preset.id;
-            const shortName = tr('胡爆爆', 'Hu Baobao');
+            const shortName = preset.id === 'preset-hubaobao-painterly-v3'
+              ? tr('胡爆爆', 'Hu Baobao')
+              : preset.name.split(' · ')[0];
             return (
               <button
                 key={preset.id}

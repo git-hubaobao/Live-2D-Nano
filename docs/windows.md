@@ -1,22 +1,24 @@
 # PhotoCut Windows 使用指南
 
-[项目首页](../README.md) · [v1.3.0 发布页](https://github.com/git-hubaobao/PhotoCut/releases/tag/v1.3.0) · [图文手册 PDF](PhotoCut-1.3.0-Manual.pdf) · [下载离线手册 HTML](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html) · [配置 AI](#api) · [常见问题](#常见问题)
+[项目首页](../README.md) · [v1.3.1 发布页](https://github.com/git-hubaobao/PhotoCut/releases/tag/v1.3.1) · [图文手册 PDF](PhotoCut-1.3.1-Manual.pdf) · [下载离线手册 HTML](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/PhotoCut-1.3.1-Manual.html) · [配置 AI](#api) · [常见问题](#常见问题)
 
 导入分层文件、实时面捕、桌宠和手动制卡都可以离线使用，无需 API 密钥。
 
 ## 安装与校验
 
-1. 下载 Windows x64 安装包 [v1.3.0.exe](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe) 和 [SHA256SUMS.txt](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/SHA256SUMS.txt)，将两个文件放在同一目录。更新前先退出正在运行的 PhotoCut。
+1. 下载 Windows x64 安装包 [v1.3.1.exe](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/v1.3.1.exe) 和 [SHA256SUMS.txt](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/SHA256SUMS.txt)，将两个文件放在同一目录。更新前先退出正在运行的 PhotoCut。
 2. 在下载目录打开 PowerShell，运行以下命令。第一行显示本地安装包的 SHA-256 值，第二行显示校验文件中对应的记录。比较两行开头的校验值，忽略大小写。如果两者不同，请重新下载，暂勿运行安装包。
 
    ```powershell
-   (Get-FileHash -Algorithm SHA256 .\v1.3.0.exe).Hash
-   Select-String -Path .\SHA256SUMS.txt -SimpleMatch 'v1.3.0.exe' | Select-Object -ExpandProperty Line
+   (Get-FileHash -Algorithm SHA256 .\v1.3.1.exe).Hash
+   Select-String -Path .\SHA256SUMS.txt -SimpleMatch 'v1.3.1.exe' | Select-Object -ExpandProperty Line
    ```
 
 3. 安装包未经代码签名，Windows 可能提示发布者未知。确认文件来源和校验结果后，运行安装包，按向导选择安装目录。
 
 ## 制作或导入角色
+
+在左上角点「胡爆爆」「aespa」或「A2O」切换示例。若示例被隐藏，可到「角色库」恢复。
 
 打开「Live2D 角色」，在底部选择「光标」，把鼠标从画布左侧慢慢移到右侧，角色的头部和视线会跟着转动。再打开「演示 → 表情」，切换「开心」和「惊喜」，观察眼睛和嘴形的变化。
 

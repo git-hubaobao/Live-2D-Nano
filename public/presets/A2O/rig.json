@@ -1,0 +1,1063 @@
+{
+  "id": "preset-a2o-chibi",
+  "name": "A2O · Q版",
+  "version": "1.0.0",
+  "sourceImageUrl": "/presets/A2O/source.png",
+  "width": 1000,
+  "height": 1600,
+  "createdWith": "preset",
+  "createdAt": 1797614761791,
+  "modelNote": "全身 Q 版 · A2O",
+  "landmarks": {
+    "headPivot": {
+      "x": 0.5,
+      "y": 0.408125
+    },
+    "neckPivot": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "headCenter": {
+      "x": 0.5,
+      "y": 0.253125
+    },
+    "faceRadius": {
+      "rx": 0.274,
+      "ry": 0.182
+    },
+    "eyeR": {
+      "x": 0.382,
+      "y": 0.281875,
+      "w": 0.154,
+      "h": 0.06
+    },
+    "eyeL": {
+      "x": 0.618,
+      "y": 0.281875,
+      "w": 0.154,
+      "h": 0.06
+    },
+    "nose": {
+      "x": 0.5,
+      "y": 0.3325
+    },
+    "mouth": {
+      "x": 0.5,
+      "y": 0.368125,
+      "w": 0.112,
+      "h": 0.042
+    },
+    "browR": {
+      "x": 0.375,
+      "y": 0.221875,
+      "w": 0.15
+    },
+    "browL": {
+      "x": 0.625,
+      "y": 0.221875,
+      "w": 0.15
+    },
+    "earR": {
+      "x": 0.23,
+      "y": 0.3125
+    },
+    "earL": {
+      "x": 0.77,
+      "y": 0.3125
+    },
+    "cheekR": {
+      "x": 0.328,
+      "y": 0.328125
+    },
+    "cheekL": {
+      "x": 0.672,
+      "y": 0.328125
+    },
+    "bustCenter": {
+      "x": 0.5,
+      "y": 0.54125,
+      "w": 0.32,
+      "h": 0.12
+    },
+    "hairRootR": {
+      "x": 0.264,
+      "y": 0.15875
+    },
+    "hairRootL": {
+      "x": 0.736,
+      "y": 0.15875
+    },
+    "bangsRoot": {
+      "x": 0.5,
+      "y": 0.096875
+    },
+    "hasLongBackHair": true
+  },
+  "parts": [
+    {
+      "id": "back_hair",
+      "name": "后发",
+      "role": "back_hair",
+      "group": "hair",
+      "imageUrl": "/presets/A2O/parts/back_hair.png",
+      "zIndex": 10,
+      "visible": true,
+      "opacity": 1,
+      "depth": -0.3,
+      "pivot": {
+        "x": 0.5005,
+        "y": 0.2196875
+      },
+      "bounds": {
+        "x": 169,
+        "y": 24,
+        "w": 663,
+        "h": 655
+      },
+      "meshCols": 14,
+      "meshRows": 12,
+      "physicsWeight": 0.45,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "arm_l",
+      "name": "左臂与衣袖（画右）",
+      "role": "arm_l",
+      "group": "body",
+      "imageUrl": "/presets/A2O/parts/arm_l.png",
+      "zIndex": 18,
+      "visible": true,
+      "opacity": 1,
+      "depth": -0.08,
+      "pivot": {
+        "x": 0.665,
+        "y": 0.49125
+      },
+      "bounds": {
+        "x": 618,
+        "y": 755,
+        "w": 159,
+        "h": 414
+      },
+      "meshCols": 10,
+      "meshRows": 16,
+      "physicsWeight": 0.5,
+      "followHead": 0,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "arm_r",
+      "name": "右臂与衣袖（画左）",
+      "role": "arm_r",
+      "group": "body",
+      "imageUrl": "/presets/A2O/parts/arm_r.png",
+      "zIndex": 18,
+      "visible": true,
+      "opacity": 1,
+      "depth": -0.08,
+      "pivot": {
+        "x": 0.335,
+        "y": 0.49125
+      },
+      "bounds": {
+        "x": 215,
+        "y": 756,
+        "w": 165,
+        "h": 411
+      },
+      "meshCols": 10,
+      "meshRows": 16,
+      "physicsWeight": 0.5,
+      "followHead": 0,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "body",
+      "name": "白色运动装与鞋裤",
+      "role": "body",
+      "group": "body",
+      "imageUrl": "/presets/A2O/parts/body.png",
+      "zIndex": 20,
+      "visible": true,
+      "opacity": 1,
+      "depth": -0.1,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "bounds": {
+        "x": 261,
+        "y": 635,
+        "w": 478,
+        "h": 909
+      },
+      "meshCols": 16,
+      "meshRows": 22,
+      "physicsWeight": 0.25,
+      "followHead": 0.08,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "ear_r",
+      "name": "右耳（画左）",
+      "role": "ear_r",
+      "group": "head",
+      "imageUrl": "/presets/A2O/parts/ear_r.png",
+      "zIndex": 28,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.38,
+      "pivot": {
+        "x": 0.226,
+        "y": 0.315625
+      },
+      "bounds": {
+        "x": 187,
+        "y": 452,
+        "w": 78,
+        "h": 106
+      },
+      "meshCols": 6,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "dynamicZ": {
+        "param": "angleX",
+        "threshold": 99,
+        "direction": "gt",
+        "zOffset": 0
+      }
+    },
+    {
+      "id": "ear_l",
+      "name": "左耳（画右）",
+      "role": "ear_l",
+      "group": "head",
+      "imageUrl": "/presets/A2O/parts/ear_l.png",
+      "zIndex": 29,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.38,
+      "pivot": {
+        "x": 0.774,
+        "y": 0.315625
+      },
+      "bounds": {
+        "x": 735,
+        "y": 452,
+        "w": 78,
+        "h": 106
+      },
+      "meshCols": 6,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "dynamicZ": {
+        "param": "angleX",
+        "threshold": 99,
+        "direction": "gt",
+        "zOffset": 0
+      }
+    },
+    {
+      "id": "head_base",
+      "name": "脸部底色与腮红",
+      "role": "head_base",
+      "group": "head",
+      "imageUrl": "/presets/A2O/parts/head_base.png",
+      "zIndex": 35,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.42,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2515625
+      },
+      "bounds": {
+        "x": 216,
+        "y": 108,
+        "w": 568,
+        "h": 589
+      },
+      "meshCols": 16,
+      "meshRows": 16,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "nose",
+      "name": "鼻影与高光",
+      "role": "nose",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/nose.png",
+      "zIndex": 38,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.88,
+      "pivot": {
+        "x": 0.499,
+        "y": 0.3275
+      },
+      "bounds": {
+        "x": 485,
+        "y": 506,
+        "w": 28,
+        "h": 36
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_r_sclera",
+      "name": "右眼（画左）眼白蒙版",
+      "role": "eye_r_sclera",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_sclera.png",
+      "zIndex": 42,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.3815,
+        "y": 0.2796875
+      },
+      "bounds": {
+        "x": 306,
+        "y": 399,
+        "w": 151,
+        "h": 97
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_l_sclera",
+      "name": "左眼（画右）眼白蒙版",
+      "role": "eye_l_sclera",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_sclera.png",
+      "zIndex": 43,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.6185,
+        "y": 0.2796875
+      },
+      "bounds": {
+        "x": 543,
+        "y": 399,
+        "w": 151,
+        "h": 97
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_r_iris",
+      "name": "右眼（画左）棕色虹膜",
+      "role": "eye_r_iris",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_iris.png",
+      "zIndex": 44,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.383,
+        "y": 0.28
+      },
+      "bounds": {
+        "x": 334,
+        "y": 395,
+        "w": 98,
+        "h": 106
+      },
+      "meshCols": 8,
+      "meshRows": 8,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "eye_r_sclera"
+    },
+    {
+      "id": "eye_l_iris",
+      "name": "左眼（画右）棕色虹膜",
+      "role": "eye_l_iris",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_iris.png",
+      "zIndex": 45,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.617,
+        "y": 0.28
+      },
+      "bounds": {
+        "x": 568,
+        "y": 395,
+        "w": 98,
+        "h": 106
+      },
+      "meshCols": 8,
+      "meshRows": 8,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "eye_l_sclera"
+    },
+    {
+      "id": "eye_r_highlight_sub",
+      "name": "右眼（画左）次高光",
+      "role": "eye_r_highlight_sub",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_highlight_sub.png",
+      "zIndex": 46,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.75,
+      "pivot": {
+        "x": 0.39,
+        "y": 0.29625
+      },
+      "bounds": {
+        "x": 367,
+        "y": 463,
+        "w": 46,
+        "h": 22
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "eye_r_sclera"
+    },
+    {
+      "id": "eye_l_highlight_sub",
+      "name": "左眼（画右）次高光",
+      "role": "eye_l_highlight_sub",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_highlight_sub.png",
+      "zIndex": 47,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.75,
+      "pivot": {
+        "x": 0.626,
+        "y": 0.29625
+      },
+      "bounds": {
+        "x": 603,
+        "y": 463,
+        "w": 46,
+        "h": 22
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "eye_l_sclera"
+    },
+    {
+      "id": "eye_r_highlight_main",
+      "name": "右眼（画左）主高光",
+      "role": "eye_r_highlight_main",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_highlight_main.png",
+      "zIndex": 48,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.3685,
+        "y": 0.2675
+      },
+      "bounds": {
+        "x": 352,
+        "y": 417,
+        "w": 33,
+        "h": 22
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "eye_r_sclera"
+    },
+    {
+      "id": "eye_l_highlight_main",
+      "name": "左眼（画右）主高光",
+      "role": "eye_l_highlight_main",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_highlight_main.png",
+      "zIndex": 49,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.6025,
+        "y": 0.2675
+      },
+      "bounds": {
+        "x": 586,
+        "y": 417,
+        "w": 33,
+        "h": 22
+      },
+      "meshCols": 4,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "eye_l_sclera"
+    },
+    {
+      "id": "eye_r_lashes_lower",
+      "name": "右眼（画左）下睫毛",
+      "role": "eye_r_lashes_lower",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_lashes_lower.png",
+      "zIndex": 50,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.3695,
+        "y": 0.2959375
+      },
+      "bounds": {
+        "x": 306,
+        "y": 438,
+        "w": 127,
+        "h": 71
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_l_lashes_lower",
+      "name": "左眼（画右）下睫毛",
+      "role": "eye_l_lashes_lower",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_lashes_lower.png",
+      "zIndex": 51,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.72,
+      "pivot": {
+        "x": 0.6305,
+        "y": 0.2959375
+      },
+      "bounds": {
+        "x": 567,
+        "y": 438,
+        "w": 127,
+        "h": 71
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_r_lashes_upper",
+      "name": "右眼（画左）上睫毛",
+      "role": "eye_r_lashes_upper",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_lashes_upper.png",
+      "zIndex": 52,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.3675,
+        "y": 0.263125
+      },
+      "bounds": {
+        "x": 278,
+        "y": 387,
+        "w": 179,
+        "h": 68
+      },
+      "meshCols": 10,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_l_lashes_upper",
+      "name": "左眼（画右）上睫毛",
+      "role": "eye_l_lashes_upper",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_lashes_upper.png",
+      "zIndex": 53,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.6325,
+        "y": 0.263125
+      },
+      "bounds": {
+        "x": 543,
+        "y": 387,
+        "w": 179,
+        "h": 68
+      },
+      "meshCols": 10,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_r_crease",
+      "name": "右眼（画左）双眼皮褶",
+      "role": "eye_r_crease",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_crease.png",
+      "zIndex": 54,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.365,
+        "y": 0.245625
+      },
+      "bounds": {
+        "x": 302,
+        "y": 378,
+        "w": 126,
+        "h": 30
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_l_crease",
+      "name": "左眼（画右）双眼皮褶",
+      "role": "eye_l_crease",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_crease.png",
+      "zIndex": 55,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.74,
+      "pivot": {
+        "x": 0.635,
+        "y": 0.245625
+      },
+      "bounds": {
+        "x": 572,
+        "y": 378,
+        "w": 126,
+        "h": 30
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_r_closed",
+      "name": "右眼（画左）闭眼弧线",
+      "role": "eye_r_closed",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_r_closed.png",
+      "zIndex": 56,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.73,
+      "pivot": {
+        "x": 0.365,
+        "y": 0.289375
+      },
+      "bounds": {
+        "x": 281,
+        "y": 436,
+        "w": 168,
+        "h": 54
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "eye_l_closed",
+      "name": "左眼（画右）闭眼弧线",
+      "role": "eye_l_closed",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/eye_l_closed.png",
+      "zIndex": 57,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.73,
+      "pivot": {
+        "x": 0.635,
+        "y": 0.2896875
+      },
+      "bounds": {
+        "x": 551,
+        "y": 437,
+        "w": 168,
+        "h": 53
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "mouth_cavity",
+      "name": "口腔暗部（蒙版）",
+      "role": "mouth_cavity",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/mouth_cavity.png",
+      "zIndex": 60,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.368125
+      },
+      "bounds": {
+        "x": 444,
+        "y": 556,
+        "w": 112,
+        "h": 66
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "mouth_tongue",
+      "name": "舌头（口腔蒙版）",
+      "role": "mouth_tongue",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/mouth_tongue.png",
+      "zIndex": 61,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.378125
+      },
+      "bounds": {
+        "x": 464,
+        "y": 592,
+        "w": 72,
+        "h": 26
+      },
+      "meshCols": 6,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_teeth",
+      "name": "上排牙齿（口腔蒙版）",
+      "role": "mouth_teeth",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/mouth_teeth.png",
+      "zIndex": 62,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.3553125
+      },
+      "bounds": {
+        "x": 452,
+        "y": 559,
+        "w": 96,
+        "h": 19
+      },
+      "meshCols": 6,
+      "meshRows": 2,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi",
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_lip_open",
+      "name": "张口唇线",
+      "role": "mouth_lip_open",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/mouth_lip_open.png",
+      "zIndex": 63,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.368125
+      },
+      "bounds": {
+        "x": 441,
+        "y": 553,
+        "w": 118,
+        "h": 72
+      },
+      "meshCols": 8,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "mouth_pout",
+      "name": "嘟嘴 / O·U 圆唇",
+      "role": "mouth_pout",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/mouth_pout.png",
+      "zIndex": 64,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.77,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.368125
+      },
+      "bounds": {
+        "x": 475,
+        "y": 568,
+        "w": 50,
+        "h": 42
+      },
+      "meshCols": 6,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "mouth_closed",
+      "name": "闭口微笑",
+      "role": "mouth_closed",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/mouth_closed.png",
+      "zIndex": 65,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.3703125
+      },
+      "bounds": {
+        "x": 441,
+        "y": 577,
+        "w": 118,
+        "h": 31
+      },
+      "meshCols": 8,
+      "meshRows": 4,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "brow_r",
+      "name": "右眉毛（画左）",
+      "role": "brow_r",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/brow_r.png",
+      "zIndex": 68,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.373,
+        "y": 0.2215625
+      },
+      "bounds": {
+        "x": 300,
+        "y": 340,
+        "w": 146,
+        "h": 29
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "brow_l",
+      "name": "左眉毛（画右）",
+      "role": "brow_l",
+      "group": "face",
+      "imageUrl": "/presets/A2O/parts/brow_l.png",
+      "zIndex": 69,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.76,
+      "pivot": {
+        "x": 0.627,
+        "y": 0.2215625
+      },
+      "bounds": {
+        "x": 554,
+        "y": 340,
+        "w": 146,
+        "h": 29
+      },
+      "meshCols": 8,
+      "meshRows": 2,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "hair_side_r",
+      "name": "右侧发束",
+      "role": "hair_side_r",
+      "group": "hair",
+      "imageUrl": "/presets/A2O/parts/hair_side_r.png",
+      "zIndex": 73,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.86,
+      "pivot": {
+        "x": 0.264,
+        "y": 0.15875
+      },
+      "bounds": {
+        "x": 208,
+        "y": 356,
+        "w": 61,
+        "h": 323
+      },
+      "meshCols": 14,
+      "meshRows": 12,
+      "physicsWeight": 0.45,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "hair_side_l",
+      "name": "左侧发束",
+      "role": "hair_side_l",
+      "group": "hair",
+      "imageUrl": "/presets/A2O/parts/hair_side_l.png",
+      "zIndex": 74,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.86,
+      "pivot": {
+        "x": 0.736,
+        "y": 0.15875
+      },
+      "bounds": {
+        "x": 607,
+        "y": 411,
+        "w": 271,
+        "h": 597
+      },
+      "meshCols": 14,
+      "meshRows": 12,
+      "physicsWeight": 0.45,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    },
+    {
+      "id": "front_hair",
+      "name": "中分前发",
+      "role": "front_hair",
+      "group": "hair",
+      "imageUrl": "/presets/A2O/parts/front_hair.png",
+      "zIndex": 76,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.86,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.096875
+      },
+      "bounds": {
+        "x": 158,
+        "y": 63,
+        "w": 684,
+        "h": 397
+      },
+      "meshCols": 14,
+      "meshRows": 12,
+      "physicsWeight": 0.45,
+      "followHead": 1,
+      "fullCanvas": false,
+      "source": "chibi"
+    }
+  ]
+}

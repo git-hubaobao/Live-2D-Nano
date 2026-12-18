@@ -1,6 +1,6 @@
 # PhotoCut 用户操作手册
 
-适用于 Windows 版 1.3.0。可[下载 PDF](../PhotoCut-1.3.0-Manual.pdf) 或[保存离线 HTML](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html)。
+适用于 Windows 版 1.3.1。可[下载 PDF](../PhotoCut-1.3.1-Manual.pdf) 或[保存离线 HTML](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/PhotoCut-1.3.1-Manual.html)。
 
 第一次使用，可以先试着切换表情和动作，或跟着示例制作「日落漫游」卡片。这两项都不需要 API 密钥。
 
@@ -16,7 +16,7 @@
 
 启动后，左上角可以切换工作台。
 
-- **安装与启动**　运行 [v1.3.0.exe](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe) 完成安装，再从安装位置打开 PhotoCut。使用解压版时，保留完整文件夹，双击其中的 PhotoCut.exe。
+- **安装与启动**　运行 [v1.3.1.exe](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/v1.3.1.exe) 完成安装，再从安装位置打开 PhotoCut。使用解压版时，保留完整文件夹，双击其中的 PhotoCut.exe。
 - **先试角色**　选「Live2D 角色 → 胡爆爆 → 光标」，在角色两侧移动鼠标，观察头部和视线。点「演示 → 表情 → 开心」，看眼睛和嘴形的变化。
 - **已有分层文件**　点「导入导出 → 导入 .zip / .psd」。用 PhotoCut 角色运行包或分层 PSD，载入后打开「图层」检查部件。
 - **只有一张图**　想让角色动起来，先配好 API，再选「拆分图层」。只想做卡片，直接点「全息卡片 → 导入素材」。
@@ -24,6 +24,10 @@
 - **先试制卡**　点「全息卡片 → 胡爆爆 → 日落」，修改卡名后点「保存」。打开「我的卡片」，看到新封面即已存入卡册。
 
 ## 角色工作台
+
+在左上角切换「胡爆爆」「aespa」和「A2O」。后两位是全身 Q 版角色，打开「参数 → 图层」可以分别查看 35 个部件。
+
+![aespa 和 A2O](../images/live-duo.webp)
 
 ### 认识角色工作台
 

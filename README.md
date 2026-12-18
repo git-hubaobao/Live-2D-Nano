@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Live2D 角色制作与全息卡片编辑器</strong></p>
 <p align="center">
-  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe"><strong>下载 Windows x64 版 v1.3.0</strong></a> · <a href="docs/windows.md">使用指南</a> · <a href="docs/PhotoCut-1.3.0-Manual.pdf">图文手册 PDF</a> · <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html">下载离线手册 HTML</a> · <a href="README.en.md">English</a>
+  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/v1.3.1.exe"><strong>下载 Windows x64 版 v1.3.1</strong></a> · <a href="docs/windows.md">使用指南</a> · <a href="docs/PhotoCut-1.3.1-Manual.pdf">图文手册 PDF</a> · <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.1/PhotoCut-1.3.1-Manual.html">下载离线手册 HTML</a> · <a href="README.en.md">English</a>
 </p>
 
 PhotoCut 可以将分层立绘做成跟随表情和声音的虚拟角色，用于直播、录屏或桌面互动。选好一个表情，还能把它定格成全息卡片，让收到作品的人在浏览器里转动、翻面、逐层查看。
@@ -14,6 +14,10 @@ PhotoCut 可以将分层立绘做成跟随表情和声音的虚拟角色，用�
 <p align="center"><a href="#live2d-角色">角色演示</a> · <a href="#全息卡片">全息制卡演示</a> · <a href="#导出与分享">导出与分享</a></p>
 
 ## Live2D 角色
+
+左上角可切换胡爆爆、aespa 和 A2O。后两位是从原版全息卡中心人物绘制的全身 Q 版示例，各有 35 个独立图层。
+
+![aespa 和 A2O 全身角色](docs/images/live-duo.webp)
 
 **试试表情和动作**　选择底部的「光标」，左右移动鼠标，观察角色的视线和转头方向。打开「演示 → 表情」，依次选择「开心」「惊喜」「眨眼」，再从「动作」里选择「歪头」。这段演示无需摄像头。
 
