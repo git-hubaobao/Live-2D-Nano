@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Live2D 角色制作与全息卡片编辑器</strong></p>
 <p align="center">
-  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.2.1/v1.2.1.exe"><strong>下载 Windows x64 版</strong></a> · <a href="docs/windows.md">使用指南</a> · <a href="README.en.md">English</a>
+  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.2.1/v1.2.1.exe"><strong>下载 Windows x64 版</strong></a> · <a href="docs/windows.md">使用指南</a> · <a href="docs/manual/README.md">完整图文手册</a> · <a href="README.en.md">English</a>
 </p>
 
 PhotoCut 可以将分层立绘做成跟随表情和声音的虚拟角色，用于直播、录屏或桌面互动。选好一个表情，还能把它定格成全息卡片，让收到作品的人在浏览器里转动、翻面、逐层查看。
