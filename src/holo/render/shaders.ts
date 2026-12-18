@@ -3,17 +3,24 @@
 // compositor and premultiply exactly once after applying the print finish.
 export const faceVertex = `
 varying vec2 vCard;
+varying vec2 vPrint;
 uniform float uAspect;
+uniform vec4 uRect;
+uniform vec2 uShift;
+uniform vec2 uRotation;
 void main() {
   vCard = vec2(position.x / uAspect + .5, .5 - position.y);
+  // Inverse rotation in physical card coordinates, before normalizing to texture space.
+  vec2 extent = uRect.zw * vec2(uAspect, 1.);
+  vec2 delta = (vCard - uRect.xy - uShift) * vec2(uAspect, 1.) - .5 * extent;
+  vPrint = .5 + (uRotation.x * delta + uRotation.y * vec2(delta.y, -delta.x)) / extent;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
 }`
 
 export const faceFragment = `
 varying vec2 vCard;
+varying vec2 vPrint;
 uniform sampler2D uImage;
-uniform vec4 uRect;
-uniform vec2 uShift;
 uniform vec2 uTexel;
 uniform vec3 uEye;
 uniform vec4 uFinish;
@@ -94,7 +101,7 @@ vec4 printAt(vec2 uv) {
   return vec4(clamp(color, 0., 1.) * alpha, alpha);
 }
 void main() {
-  vec4 inkColor = printAt((vCard - uRect.xy - uShift) / uRect.zw);
+  vec4 inkColor = printAt(vPrint);
   if (uSpread > 0.) {
     // Thin tinted sheets keep transparent artwork legible on either workspace theme.
     vec2 q = abs(vCard - .5) * vec2(uAspect, 1.) - vec2(.5 * uAspect, .5) + .034;

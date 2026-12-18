@@ -1,5 +1,5 @@
 import { orderedLayers, type AssetMap, type CardLayer, type CardProjectV1 } from '../contracts'
-import { bevel, cameraFrame, corner, placeLayer, unit } from './layout'
+import { bevel, cameraFrame, corner, placeLayer, radians, unit } from './layout'
 import type { Placement, RasterInfo } from './layout'
 
 export type Raster = RasterInfo & {
@@ -105,6 +105,39 @@ export function registerPrints(project: CardProjectV1, lookup: (id: string) => R
   return prints
 }
 
+const inks = {
+  gold: ['#c8882c', '#ffe38a', '#fff8c6', '#e9ac42', '#ffdb7e', '#fff4b7', '#cc8827'],
+  silver: ['#93a4bd', '#edf6ff', '#ffffff', '#b4c4d7', '#e0ebf7', '#ffffff', '#9bacc5'],
+  black: ['#070810', '#171820', '#30313a', '#080910', '#15161c', '#26272c', '#070810'],
+}
+const signatureCache = new WeakMap<Raster, { color: keyof typeof inks; raster: Raster }>()
+
+// Both renderers share this ink texture. Moving, scaling or rotating the
+// signature can reuse the texture and leaves the editable PNG mask intact.
+function signatureInk(mask: Raster, color: keyof typeof inks = 'gold'): Raster {
+  const cached = signatureCache.get(mask)
+  if (cached?.color === color) return cached.raster
+  const { width, height } = mask.canvas
+  const canvas = surface(width, height)
+  const ctx = context2d(canvas)
+  ctx.drawImage(mask.canvas, 0, 0)
+  ctx.globalCompositeOperation = 'source-in'
+  const gradient = ctx.createLinearGradient(width * 0.46, 0, width * 0.54, height)
+  const stops = inks[color]
+  stops.forEach((stop, index) => gradient.addColorStop(index / (stops.length - 1), stop))
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, width, height)
+  // A fine contrasting halo keeps strokes visible over both costumes and scenery.
+  ctx.globalCompositeOperation = 'destination-over'
+  ctx.shadowColor = color === 'black' ? 'rgba(255,255,255,.92)' : 'rgba(7,13,24,.92)'
+  ctx.shadowBlur = width * 0.006
+  ctx.shadowOffsetY = width * 0.002
+  ctx.drawImage(canvas, 0, 0)
+  const raster = { ...mask, canvas }
+  signatureCache.set(mask, { color, raster })
+  return raster
+}
+
 export async function prepareArtwork(
   project: CardProjectV1,
   assets: AssetMap,
@@ -138,6 +171,9 @@ export async function prepareArtwork(
     images.set(blob, raster)
   }
   const prints = registerPrints(project, (id) => images.get(sources[id])!)
+  for (const print of prints) {
+    if (print.layer.role === 'signature') print.raster = signatureInk(print.raster, print.layer.signatureColor)
+  }
   return { project, assets: sources, images, prints }
 }
 
@@ -178,7 +214,16 @@ export function composite(
         ctx.globalAlpha *= unit(art.project.effects.outline) * 0.6
         ctx.globalCompositeOperation = raster.transparent ? 'screen' : 'multiply'
       }
-      ctx.drawImage(raster.canvas, rect.x * width, rect.y * size, rect.width * width, rect.height * size)
+      if (layer.role === 'signature' && layer.rotation) {
+        const w = rect.width * width, h = rect.height * size
+        ctx.save()
+        ctx.translate(rect.x * width + w / 2, rect.y * size + h / 2)
+        ctx.rotate(radians(layer.rotation))
+        ctx.drawImage(raster.canvas, -w / 2, -h / 2, w, h)
+        ctx.restore()
+      } else {
+        ctx.drawImage(raster.canvas, rect.x * width, rect.y * size, rect.width * width, rect.height * size)
+      }
     }
   } finally {
     ctx.restore()

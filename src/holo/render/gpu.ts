@@ -64,6 +64,7 @@ function printMaterial() {
     uniforms: {
       uImage: { value: null },
       uRect: { value: new Vector4() },
+      uRotation: { value: new Vector2(1, 0) },
       uShift: { value: new Vector2() },
       uTexel: { value: new Vector2() },
       uEye: { value: new Vector3() },
@@ -78,7 +79,8 @@ function printMaterial() {
   })
 }
 
-const kinds = { background: 0, middle: 1, subject: 2, lineart: 3, text: 4, back: 5, frame: 6 }
+// Text and metallic signatures both use the pre-colored ink pass.
+const kinds = { background: 0, middle: 1, subject: 2, lineart: 3, text: 4, back: 5, frame: 6, signature: 4 }
 
 export class CardGPU {
   readonly renderer: WebGLRenderer
@@ -199,6 +201,8 @@ export class CardGPU {
       const u = mesh.material.uniforms
       u.uImage.value = this.textures.get(raster)
       u.uRect.value.set(rect.x, rect.y, rect.width, rect.height)
+      const angle = layer.role === 'signature' ? radians(layer.rotation ?? 0) : 0
+      u.uRotation.value.set(Math.cos(angle), Math.sin(angle))
       u.uTexel.value.set(1 / raster.canvas.width, 1 / raster.canvas.height)
       u.uFinish.value.set(unit(fx.foil), unit(fx.sparkle), unit(fx.outline), unit(fx.bloom))
       u.uOpacity.value = unit(layer.opacity)

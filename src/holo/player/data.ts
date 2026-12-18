@@ -1,6 +1,6 @@
 import type { AssetMap, CardDocument, CardProjectV1 } from '../contracts'
 
-import { layerRoles } from '../contracts'
+import { layerRoles, validSignatureFields } from '../contracts'
 
 function readImage(value: unknown) {
   if (typeof value !== 'string') throw new Error('Missing embedded image')
@@ -42,6 +42,7 @@ export function readPlayerData(json: string): CardDocument {
     if (
       !layer ||
       !layerRoles.includes(layer.role) ||
+      !validSignatureFields(layer) ||
       typeof layer.assetId !== 'string' ||
       typeof layer.visible !== 'boolean' ||
       ![layer.x, layer.y, layer.scale, layer.opacity, layer.depth].every(Number.isFinite)

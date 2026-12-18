@@ -8,6 +8,7 @@ import {
 } from './contracts'
 import { prepareAssets, buildTextAndOutline, frameAsset } from './assets'
 import type { FrameStyle } from './assets/frameArt'
+import { addSignature } from './signature'
 
 export const cardPresets = ['aespa', 'A2O'] as const
 export function replace(
@@ -143,7 +144,7 @@ export async function sample() {
       .then(prepareAssets),
   ])
   const card = replace(replace(newCard(), 'background', bg), 'subject', subject, true)
-  return buildTextAndOutline(await withFrame(card, 'stellar'))
+  return buildTextAndOutline(await addSignature(await withFrame(card, 'stellar')))
 }
 export function download(blob: Blob, name: string) {
   const a = document.createElement('a')

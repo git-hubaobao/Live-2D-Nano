@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Live2D 角色制作与全息卡片编辑器</strong></p>
 <p align="center">
-  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.2.1/v1.2.1.exe"><strong>下载 Windows x64 版</strong></a> · <a href="docs/windows.md">使用指南</a> · <a href="docs/manual/README.md">完整图文手册</a> · <a href="README.en.md">English</a>
+  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe"><strong>下载 Windows x64 版 v1.3.0</strong></a> · <a href="docs/windows.md">使用指南</a> · <a href="docs/PhotoCut-1.3.0-Manual.pdf">图文手册 PDF</a> · <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html">下载离线手册 HTML</a> · <a href="README.en.md">English</a>
 </p>
 
 PhotoCut 可以将分层立绘做成跟随表情和声音的虚拟角色，用于直播、录屏或桌面互动。选好一个表情，还能把它定格成全息卡片，让收到作品的人在浏览器里转动、翻面、逐层查看。
@@ -29,6 +29,8 @@ PhotoCut 可以将分层立绘做成跟随表情和声音的虚拟角色，用�
 
 ![制卡操作实录，定格角色，调节彩虹膜，拖动和翻面，展开图层并导出离线交互 HTML](docs/images/holo-demo.webp)
 
+- **试用新版 A2O 横卡**　在左侧「示例卡」选择 A2O，查看九人合照与银蓝装饰框。点击「翻面」查看银色圆环卡背。
+- **给卡片签名**　胡爆爆、aespa 和 A2O 三张示例卡各有一款手写签名。选中最上方的「签名」层，在右侧「卡面」修改字样、移动或旋转签名，切换金色、银色或黑色。其他卡片可从图层区[添加签名](docs/windows.md#signature)。
 - **从图片开始**　也可以直接「导入素材」，把整张照片做成平面卡，或分别导入主体、背景和线稿。同一画布导出的素材可按整张画布对齐。
 - **设计正反面**　选中图层调整位置、大小和深度。文字可以放在人物前方或身后，装饰框可以匹配卡面或导入透明图片。卡背支持独立的图片和文字。
 - **调整立体感**　视差决定倾斜时前后景的相对位移，彩虹膜、细闪和轮廓光决定表面的反光效果。展开图层后仍可拖动和缩放，便于检查人物边缘。

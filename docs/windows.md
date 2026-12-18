@@ -1,17 +1,17 @@
 # PhotoCut Windows 使用指南
 
-[项目首页](../README.md) · [下载 Windows x64 版](https://github.com/git-hubaobao/PhotoCut/releases/latest) · [配置 AI](#api) · [常见问题](#常见问题)
+[项目首页](../README.md) · [v1.3.0 发布页](https://github.com/git-hubaobao/PhotoCut/releases/tag/v1.3.0) · [图文手册 PDF](PhotoCut-1.3.0-Manual.pdf) · [下载离线手册 HTML](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html) · [配置 AI](#api) · [常见问题](#常见问题)
 
 导入分层文件、实时面捕、桌宠和手动制卡都可以离线使用，无需 API 密钥。
 
 ## 安装与校验
 
-1. 在最新版本的 **Assets** 下下载 `v1.2.1.exe` 和 `SHA256SUMS.txt`。更新前先退出正在运行的 PhotoCut。
-2. 在下载目录打开 PowerShell，运行以下命令。比较两行开头的 SHA-256 值，忽略大小写。如果两者不同，请重新下载，暂勿运行安装包。
+1. 下载 Windows x64 安装包 [v1.3.0.exe](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe) 和 [SHA256SUMS.txt](https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/SHA256SUMS.txt)，将两个文件放在同一目录。更新前先退出正在运行的 PhotoCut。
+2. 在下载目录打开 PowerShell，运行以下命令。第一行显示本地安装包的 SHA-256 值，第二行显示校验文件中对应的记录。比较两行开头的校验值，忽略大小写。如果两者不同，请重新下载，暂勿运行安装包。
 
    ```powershell
-   (Get-FileHash -Algorithm SHA256 .\v1.2.1.exe).Hash
-   Get-Content .\SHA256SUMS.txt
+   (Get-FileHash -Algorithm SHA256 .\v1.3.0.exe).Hash
+   Select-String -Path .\SHA256SUMS.txt -SimpleMatch 'v1.3.0.exe' | Select-Object -ExpandProperty Line
    ```
 
 3. 安装包未经代码签名，Windows 可能提示发布者未知。确认文件来源和校验结果后，运行安装包，按向导选择安装目录。
@@ -52,6 +52,14 @@
 草稿只保留最近编辑的一张，换卡前请先保存。要保留两个版本，先在「我的卡片」复制，再编辑副本。
 
 也可以用「AI 制卡 → 一键制卡」从一张照片或立绘生成整卡。确认模型和[计费方式](#api)后选图，点击「一键生成整卡」。完成后会自动保存为新卡。中途暂停时，可在本次会话中点击「继续制卡」复用已生成的素材。更换图片、修改画面要求或分辨率、退出应用都会清除这次进度。
+
+<a id="signature"></a>
+### 添加和调整签名
+
+1. 在「示例卡」里打开新版 A2O 横卡。正面是九人合照和银蓝装饰框，点击「翻面」可以看到银色圆环卡背。再次翻面回到正面。
+2. 在左侧选中最上方的「签名」层。胡爆爆、aespa 和 A2O 各有一款手写签名。编辑自己的卡片时，若图层列表里没有「签名」，点击「添加签名」即可根据卡名生成字样。
+3. 在右侧「卡面」修改「签名字样」，点击「应用」。用方向按钮上下左右微调位置，用「旋转」调整角度。浅色背景可以试试黑色，深色背景可以试试金色或银色。
+4. 点击「保存」保留修改。要换电脑继续调整签名，可以导出可编辑工程 ZIP。
 
 ## 导出与分享
 

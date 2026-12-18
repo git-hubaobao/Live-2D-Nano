@@ -119,6 +119,29 @@ test('text on background shares parallax and applies an imported text offset exa
   equal(registerPrints({ ...doc, textPlane: 'foreground' }, lookup)[2].rect.dx, 0)
 })
 
+test('signature stays above both text planes and keeps its center and aspect at any rotation', () => {
+  const signature = layer('signature', { x: 0.2, y: 0.23, scale: 0.34, fit: 'cover', rotation: -30 })
+  const layers = [signature, layer('background'), layer('text'), layer('subject')]
+  const lookup = () => ({ ...image, width: 1400, height: 450 }) as Raster
+  for (const [width, height] of [[1024, 1536], [1536, 1024]]) {
+    for (const textPlane of ['foreground', 'background'] as const) {
+      const doc = { ...project, width, height, layers, textPlane }
+      const print = registerPrints(doc, lookup).at(-1)!
+      equal(print.layer, signature)
+      const rect = print.rect
+      near(rect.width, 0.34)
+      near(rect.x + rect.width / 2, 0.7)
+      near(rect.y + rect.height / 2, 0.73)
+      near((rect.width * width) / (rect.height * height), 1400 / 450)
+      near(rect.dx, 0)
+      near(rect.dy, 0)
+      deepEqual(placeLayer(doc, { ...signature, rotation: 90 }, lookup()), rect)
+    }
+  }
+  signature.visible = false
+  equal(registerPrints({ ...project, layers }, lookup).length, 3)
+})
+
 test('lineart shares subject placement and generated outlines follow visibility', () => {
   const subject = layer('subject', { x: 0.1, y: -0.2, scale: 1.3, depth: 0.83 })
   const line = layer('lineart', { id: 'auto-lineart', assetId: 'auto-lineart' })

@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import type { AssetMap, CardDocument, CardProjectV1 } from '../contracts'
-import { layerRoles } from '../contracts'
+import { layerRoles, validSignatureFields } from '../contracts'
 
 const MiB = 1024 * 1024
 const MAX_TOTAL = 96 * MiB
@@ -109,12 +109,13 @@ function validate(project: CardProjectV1) {
   const ids = new Set<string>()
   const seen = new Set<string>()
   for (const layer of project.layers) {
-    fields(layer, 'id role assetId x y scale depth opacity visible fit frameStyle')
+    fields(layer, 'id role assetId x y scale depth opacity visible fit frameStyle rotation signatureColor signatureText')
     identifier(layer.id)
     identifier(layer.assetId)
     check(!ids.has(layer.id) && Object.hasOwn(project.assets, layer.assetId), '图层重复或缺少素材')
     ids.add(layer.id)
     check(layerRoles.includes(layer.role) && typeof layer.visible === 'boolean')
+    check(validSignatureFields(layer), '签名参数无效 / Invalid signature settings')
     if (layer.frameStyle !== undefined)
       check(layer.role === 'frame' && ['chrome', 'orbit', 'stellar', 'sunset'].includes(layer.frameStyle))
     check(!seen.has(layer.role), '图层角色重复')

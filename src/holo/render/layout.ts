@@ -95,6 +95,12 @@ export function exportSize(project: CardProjectV1, scale: number, maxSide: numbe
 // The maximum displacement is shared by the fit calculation and the shader.
 export function placeLayer(project: CardProjectV1, layer: CardLayer, image: RasterInfo): Placement {
   const aspect = project.width / project.height
+  if (layer.role === 'signature') {
+    // Size is a fraction of the face width. Rotation is around this print's center.
+    const width = Math.max(0.0001, layer.scale)
+    const height = width * aspect * (image.height / image.width)
+    return { x: 0.5 + layer.x - width / 2, y: 0.5 + layer.y - height / 2, width, height, dx: 0, dy: 0 }
+  }
   const fit = layer.fit ?? (layer.role === 'background' || layer.role === 'back' ? 'cover' : 'contain')
   const ratio = image.width / image.height / aspect
   const fixed = layer.role === 'text' || layer.role === 'back'

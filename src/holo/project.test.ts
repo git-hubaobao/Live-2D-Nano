@@ -38,8 +38,13 @@ test('music samples import as independent projects with opposing depths and a cu
     assert.deepEqual([project.width, project.height], landscape ? [1536, 1024] : [1024, 1536])
     const cover = await sharp(await readFile(new URL(`../../public/presets/cards/${title}.webp`, import.meta.url))).metadata()
     assert.deepEqual([cover.width, cover.height], landscape ? [384, 256] : [256, 384])
-    for (const asset of Object.values(project.assets))
-      assert.equal(asset.width * project.height, asset.height * project.width)
+    const signature = project.layers.at(-1)!
+    assert.equal(signature.role, 'signature')
+    assert.equal(signature.signatureText, title)
+    const ink = await sharp(await assets[signature.assetId].arrayBuffer()).extractChannel('alpha').raw().toBuffer()
+    assert.ok(ink.some((v) => v === 0) && ink.some((v) => v > 180))
+    for (const [id, asset] of Object.entries(project.assets))
+      if (id !== signature.assetId) assert.equal(asset.width * project.height, asset.height * project.width)
     const roundTrip = await importProject(await exportProject({project, assets}, blob))
     assert.deepEqual(roundTrip.project.layers, project.layers)
     assert.deepEqual(roundTrip.project.assets, project.assets)
@@ -72,6 +77,26 @@ test('music samples import as independent projects with opposing depths and a cu
     assert.ok(border.some((v, i) => v > 180 && subject[i] === 0), 'frame visible outside subject')
     assert.equal(depth('subject'), depth('lineart'))
     assert.equal(depth('back'), 0)
+  }
+})
+
+test('signature transforms and ink survive ZIP and offline playback independently of the subject', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('/* embedded */'))
+  const subject = replace(replace(fixture(), 'subject', image), 'lineart', image)
+  const card = replace(subject, 'signature', image)
+  const mark = card.project.layers.at(-1)!
+  const edited = move(card, mark.id, {
+    x: 0.24, y: -0.3, rotation: -37, scale: 0.28, signatureColor: 'silver', signatureText: 'ABC',
+  })
+  assert.deepEqual(edited.project.layers.slice(0, -1), card.project.layers.slice(0, -1))
+  const copy = await importProject(await exportProject(edited, blob))
+  const html = await (await exportHtml(copy)).text()
+  const data = readPlayerData(html.split('id="holo-data">')[1].split('</script>')[0])
+  assert.deepEqual(data.project.layers.at(-1), edited.project.layers.at(-1))
+  assert.deepEqual(await data.assets[mark.assetId].arrayBuffer(), await blob.arrayBuffer())
+  for (const bad of [{ rotation: 181 }, { signatureColor: 'red' }, { signatureText: {} }]) {
+    Object.assign(copy.project.layers.at(-1)!, edited.project.layers.at(-1), bad)
+    await assert.rejects(exportProject(copy, blob), /signature/i)
   }
 })
 

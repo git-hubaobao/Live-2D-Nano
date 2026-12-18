@@ -337,7 +337,7 @@ async function editAndReopen() {
     await ready()
   }
   await upload(await make(1), 'flat')
-  assert.equal(await page.locator('.hc-layer').count(), 3)
+  assert.equal(await page.locator('.hc-layer').count(), 4)
   await upload(await make(0.5), 'subject')
   await upload(await make(0.4), 'lineart')
   await page.getByRole('slider', { name: '水平' }).press('ArrowRight')
@@ -525,7 +525,7 @@ async function textLayers(originalZip) {
     )
   await page.getByLabel('文字层位置').selectOption('background')
   await ready()
-  assert.deepEqual(await layerOrder(), ['background', 'text', 'frame', 'subject', 'lineart'])
+  assert.deepEqual(await layerOrder(), ['background', 'text', 'frame', 'subject', 'lineart', 'signature'])
   await snap('type-behind')
   await click('展开图层')
   await page.waitForTimeout(700)
@@ -546,6 +546,10 @@ async function textLayers(originalZip) {
   assert.ok(!(await material(next, 'text')).equals(await material(originalZip, 'text')))
   // A legacy project can have a blank custom outline and a separate type texture.
   const legacy = JSON.parse(await next.file('card.json').async('text'))
+  const oldSignature = legacy.layers.find((l) => l.role === 'signature')
+  next.remove(legacy.assets[oldSignature.assetId].path)
+  delete legacy.assets[oldSignature.assetId]
+  legacy.layers = legacy.layers.filter((l) => l !== oldSignature)
   const oldFrame = legacy.layers.find((l) => l.role === 'frame')
   next.remove(legacy.assets[oldFrame.assetId].path)
   delete legacy.assets[oldFrame.assetId]
@@ -570,6 +574,21 @@ async function textLayers(originalZip) {
   await ready()
   assert.equal(await page.getByLabel('文字层位置').inputValue(), 'background')
   assert.equal(await page.locator('.hc-layer[data-role=frame]').count(), 0)
+  await click('添加签名')
+  await ready()
+  await page.getByLabel('签名字样').fill('PhotoCut')
+  await page.locator('.hc-signature button[type=submit]').click()
+  await ready()
+  await click('银色')
+  await click('上移')
+  await click('左移')
+  await page.getByRole('slider', { name: '旋转', exact: true }).press('ArrowRight')
+  await ready()
+  await snap('signature')
+  await click('撤销')
+  await ready()
+  await click('重做')
+  await ready()
   await click('添加主题装饰框')
   await page.getByLabel('装饰框风格').waitFor()
   await ready()
@@ -577,6 +596,9 @@ async function textLayers(originalZip) {
   await title().fill('轮廓修复')
   await ready()
   const repaired = await JSZip.loadAsync(await save('可编辑工程 ZIP', '.zip', '轮廓修复'))
+  const signed = JSON.parse(await repaired.file('card.json').async('text')).layers.at(-1)
+  assert.deepEqual([signed.role, signed.signatureText, signed.signatureColor, signed.x, signed.y, signed.rotation],
+    ['signature', 'PhotoCut', 'silver', 0.2, 0.31, -7])
   assert.deepEqual(await material(repaired, 'lineart'), mask)
   await click('轮廓')
   await click('从主体重建轮廓')
@@ -588,7 +610,7 @@ async function textLayers(originalZip) {
   await ready()
   await page.getByLabel('文字层位置').selectOption('foreground')
   await ready()
-  assert.deepEqual(await layerOrder(), ['background', 'frame', 'subject', 'lineart', 'text'])
+  assert.deepEqual(await layerOrder(), ['background', 'frame', 'subject', 'lineart', 'text', 'signature'])
   await title().fill('胡爆爆')
   await ready()
   check('Independent text plane, stable nonempty outline, ZIP roundtrip')
@@ -710,7 +732,7 @@ async function framesAndAlbum() {
     await ready()
     assert.deepEqual(
       await page.locator('.hc-layer').evaluateAll((rows) => rows.map((row) => row.dataset.role)),
-      ['text', 'lineart', 'subject', 'frame', 'background', 'back'],
+      ['signature', 'text', 'lineart', 'subject', 'frame', 'background', 'back'],
     )
     await click('装饰框')
     assert.equal(await page.getByLabel('装饰框风格').inputValue(), style)
@@ -856,7 +878,7 @@ async function run() {
   assert.ok(html.includes('Holo Card Studio contributors') && html.includes('three.js authors'))
   assert.ok(!/synthetic-only|x-gemini-api-key|nanoDesktop/.test(html) && !html.includes('/api/holo/generate'))
   const zip = await JSZip.loadAsync(await save('可编辑工程 ZIP', '.zip'), { checkCRC32: true })
-  assert.equal(JSON.parse(await zip.file('card.json').async('text')).layers.length, 6)
+  assert.equal(JSON.parse(await zip.file('card.json').async('text')).layers.length, 7)
   check('H08 files')
   await textLayers(zip)
   await sharedApi()

@@ -129,11 +129,45 @@
   border-radius: 4px;
   background: var(--studio-window);
 }
-.hc .hc-add-frame {
+.hc .hc-add-frame,
+.hc .hc-add-signature {
   border: var(--edge);
 }
-.hc .hc-layer:is([data-role='lineart'], [data-role='text'], [data-role='frame']) img {
+.hc .hc-layer:is([data-role='lineart'], [data-role='text'], [data-role='frame'], [data-role='signature']) img {
   background: #25344c;
+}
+.hc .hc-signature {
+  display: grid;
+  gap: 12px;
+}
+.hc .hc-signature h2 button {
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+.hc .hc-signature form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+}
+.hc .hc-signature [aria-pressed='true'] {
+  border-color: var(--studio-focus);
+}
+.hc .hc-signature [data-ink] {
+  width: 15px;
+  height: 15px;
+  box-shadow: inset 0 0 0 1px #0002;
+  flex: none;
+}
+.hc [data-ink='gold'] {
+  background: linear-gradient(135deg, #99611f, #ffe9a3 48%, #be791f);
+}
+.hc [data-ink='silver'] {
+  background: linear-gradient(135deg, #8994a6, #fcfdff 48%, #728498);
+}
+.hc [data-ink='black'] {
+  background: #18191c;
+  outline: 1px solid #fff4;
 }
 
 .hc .hc-presets button:has(img[hidden]) {

@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowCounterClockwise,
   ArrowClockwise,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   Camera,
   DownloadSimple,
   Eye,
@@ -29,11 +33,13 @@ import { prepareAssets, buildTextAndOutline } from './assets'
 import { loadDraft, saveDraft, saveCard, listCards } from './storage'
 import { exportProject, importProject, exportHtml } from './export'
 import { sample, replace, move, download, sky, withFrame, cardPresets } from './editor'
+import { addSignature } from './signature'
 import { orderedLayers, layerRoles } from './contracts'
 import type { FrameStyle } from './assets/frameArt'
 import { CardAlbum } from './CardAlbum'
 import type {
   CardDocument,
+  CardLayer,
   CardMeta,
   CardProjectV1,
   CardRenderer,
@@ -59,27 +65,123 @@ function Range({
   onChange,
   min = 0,
   max = 1,
+  degrees = false,
 }: {
   name: string
   value: number
   onChange: (n: number) => void
   min?: number
   max?: number
+  degrees?: boolean
 }) {
   return (
     <label className="hc-slider">
       {name}
-      <output>{Math.round(value * 100)}%</output>
+      <output>{degrees ? Math.round(value) + '°' : Math.round(value * 100) + '%'}</output>
       <input
         aria-label={name}
         type="range"
         min={min}
         max={max}
         value={value}
-        step=".01"
+        step={degrees ? 1 : 0.01}
         onChange={(e) => onChange(+e.target.value)}
       />
     </label>
+  )
+}
+function SignaturePanel({
+  layer, wide, working, change, apply,
+}: {
+  layer: CardLayer
+  wide: boolean
+  working: boolean
+  change: (patch: Partial<CardLayer>, key?: string) => void
+  apply: (text: string) => void
+}) {
+  const { tr: t } = useI18n()
+  const [text, setText] = useState(layer.signatureText ?? '')
+  const canApply = !working && !!text.trim() && text.trim() !== layer.signatureText
+  const colors = { gold: t('金色', 'Gold'), silver: t('银色', 'Silver'), black: t('黑色', 'Black') }
+  const directions = [
+    ['x', -1, ArrowLeft, t('左移', 'Move left')],
+    ['x', 1, ArrowRight, t('右移', 'Move right')],
+    ['y', -1, ArrowUp, t('上移', 'Move up')],
+    ['y', 1, ArrowDown, t('下移', 'Move down')],
+  ] as const
+  return (
+    <section className="hc-signature" aria-label={t('签名设置', 'Signature settings')}>
+      <h2>
+        {t('签名', 'Signature')}
+        <i />
+        <button onClick={() => change({ visible: !layer.visible })}>
+          {layer.visible ? <Eye /> : <EyeSlash />}
+          {layer.visible ? t('隐藏签名', 'Hide signature') : t('显示签名', 'Show signature')}
+        </button>
+      </h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (canApply) apply(text.trim())
+        }}
+      >
+        <label>
+          {t('签名字样', 'Signature text')}
+          <input maxLength={40} value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+        <button type="submit" className="pick" disabled={!canApply}>
+          {t('应用', 'Apply')}
+        </button>
+      </form>
+      <div className="hc-row" role="group" aria-label={t('签名颜色', 'Signature color')}>
+        {(Object.keys(colors) as Array<keyof typeof colors>).map((color) => (
+          <button
+            key={color}
+            aria-pressed={(layer.signatureColor ?? 'gold') === color}
+            onClick={() => change({ signatureColor: color })}
+          >
+            <b data-ink={color} />
+            {colors[color]}
+          </button>
+        ))}
+      </div>
+      <h2>
+        {t('位置和角度', 'Transform')}
+        <i />
+        <button onClick={() => change({
+          x: wide ? 0.3 : 0.21, y: 0.3, scale: wide ? 0.24 : 0.38, rotation: 0, opacity: 1,
+        })}>
+          <ArrowCounterClockwise />
+          {t('重置位置', 'Reset placement')}
+        </button>
+      </h2>
+      <div className="hc-row" role="group" aria-label={t('微调签名位置', 'Nudge signature')}>
+        {directions.map(([key, direction, Icon, label]) => {
+          const next = Math.round(layer[key] * 100 + direction) / 100
+          return (
+            <button
+              key={label}
+              aria-label={label}
+              title={label}
+              disabled={Math.abs(next) > 0.5}
+              onClick={() => change({ [key]: next })}
+            >
+              <Icon />
+            </button>
+          )
+        })}
+      </div>
+      <Range name={t('水平', 'Horizontal')} value={layer.x} min={-0.5} max={0.5}
+        onChange={(x) => change({ x }, 'x')} />
+      <Range name={t('垂直', 'Vertical')} value={layer.y} min={-0.5} max={0.5}
+        onChange={(y) => change({ y }, 'y')} />
+      <Range name={t('旋转', 'Rotation')} value={layer.rotation ?? 0} min={-180} max={180} degrees
+        onChange={(rotation) => change({ rotation }, 'rotation')} />
+      <Range name={t('缩放', 'Scale')} value={layer.scale} min={0.05}
+        onChange={(scale) => change({ scale }, 'scale')} />
+      <Range name={t('不透明度', 'Opacity')} value={layer.opacity}
+        onChange={(opacity) => change({ opacity }, 'opacity')} />
+    </section>
   )
 }
 type Props = {
@@ -134,6 +236,7 @@ export default function HoloWorkspace({
   const dialog = useRef<HTMLDialogElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const archive = useRef<HTMLInputElement>(null)
+  const properties = useRef<HTMLElement>(null)
   const dirty = useRef(false)
   const queue = useRef(Promise.resolve())
   const [take, setTake] = useState(frame)
@@ -145,6 +248,7 @@ export default function HoloWorkspace({
     subject: t('主体', 'Subject'),
     lineart: t('轮廓', 'Outline'),
     text: t('文字', 'Type'),
+    signature: t('签名', 'Signature'),
     back: t('卡背', 'Back'),
   }
   function report(err: unknown) {
@@ -332,6 +436,21 @@ export default function HoloWorkspace({
   const layer = shown.project.layers.find((l) => l.role === role)
   const imageText = p.layers.some((l) => l.role === 'text' && l.id !== 'auto-text')
   const update = (patch: Partial<CardProjectV1>, key = '') => edit({ ...d, project: { ...p, ...patch } }, key)
+  function focusSignature() {
+    setRole('signature')
+    setTab(0)
+    properties.current?.scrollTo(0, 0)
+    if (drawer === 'left') setDrawer('right')
+    if (!view.expanded) change({ yaw: 0, pitch: 0, auto: false })
+  }
+  function applySignature(text?: string) {
+    void run(async () => {
+      const next = await addSignature(d, text ?? (p.title.trim() || t('签名', 'Signature')))
+      if (latest.current !== d) return
+      edit(next)
+      focusSignature()
+    })
+  }
   function applyFrame(style?: FrameStyle) {
     void run(async () => {
       const next = await withFrame(d, style)
@@ -609,6 +728,11 @@ export default function HoloWorkspace({
             <i />
             <small>{shown.project.layers.length}</small>
           </h2>
+          {!p.layers.some((l) => l.role === 'signature') && (
+            <button className="hc-add-signature" disabled={working} onClick={() => applySignature()}>
+              <Plus /> {t('添加签名', 'Add signature')}
+            </button>
+          )}
           {!decoration && (
             <button className="hc-add-frame" disabled={working} onClick={() => applyFrame()}>
               <Plus /> {t('添加主题装饰框', 'Add themed frame')}
@@ -620,6 +744,7 @@ export default function HoloWorkspace({
               <div key={l.id} className="hc-layer" data-role={l.role} data-chosen={role === l.role}>
                 <button
                   onClick={() => {
+                    if (l.role === 'signature') return focusSignature()
                     setRole(l.role)
                     setTab(l.role === 'back' ? 2 : 0)
                     if (l.role === 'back' || !view.expanded)
@@ -742,7 +867,7 @@ export default function HoloWorkspace({
           </div>
         </main>
 
-        <aside className={drawer === 'right' ? 'opened' : ''}>
+        <aside ref={properties} className={drawer === 'right' ? 'opened' : ''}>
           <div className="hc-tabs">
             {[t('卡面', 'Front'), t('材质', 'Effects'), names.back].map((n, i) => (
               <button
@@ -761,7 +886,16 @@ export default function HoloWorkspace({
               <X />
             </button>
           </div>
-          {tab === 0 && role === 'frame' && decoration ? (
+          {tab === 0 && role === 'signature' && layer ? (
+            <SignaturePanel
+              key={layer.assetId + ':' + layer.signatureText}
+              layer={layer}
+              wide={p.width > p.height}
+              working={working}
+              change={(patch, key) => edit(move(d, layer.id, patch), key ? 'signature-' + key : '')}
+              apply={applySignature}
+            />
+          ) : tab === 0 && role === 'frame' && decoration ? (
             <>
               <label>
                 {t('装饰框风格', 'Frame style')}
@@ -856,7 +990,7 @@ export default function HoloWorkspace({
               </>
             )
           )}
-          {tab === 0 && layer && role !== 'text' && role !== 'back' && (
+          {tab === 0 && layer && role !== 'text' && role !== 'back' && role !== 'signature' && (
             <>
               <h2>
                 {names[role]} · {t('构图', 'Layout')}
@@ -968,7 +1102,7 @@ export default function HoloWorkspace({
               <select value={target} onChange={(e) => setTarget(e.target.value as typeof target)}>
                 <option value="flat">{t('平面卡（替换正面插画）', 'Flat card (replace front art)')}</option>
                 {layerRoles
-                  .filter((r) => r !== 'text')
+                  .filter((r) => r !== 'text' && r !== 'signature')
                   .map((r) => (
                     <option key={r} value={r}>
                       {names[r]}

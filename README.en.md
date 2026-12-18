@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Live2D avatar and holographic card editor</strong></p>
 <p align="center">
-  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.2.1/v1.2.1.exe"><strong>Download x64</strong></a> · <a href="docs/windows.md">Guide (中文)</a> · <a href="README.md">简体中文</a>
+  <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/v1.3.0.exe"><strong>Download v1.3.0 for Windows x64</strong></a> · <a href="docs/windows.md">Guide (中文)</a> · <a href="docs/PhotoCut-1.3.0-Manual.pdf">Manual (PDF, Chinese)</a> · <a href="https://github.com/git-hubaobao/PhotoCut/releases/download/v1.3.0/PhotoCut-1.3.0-Manual.html">Offline manual (HTML, Chinese)</a> · <a href="README.md">简体中文</a>
 </p>
 
 PhotoCut turns layered artwork into an avatar that mirrors your expressions and speaks along with you. Use the avatar in a stream, a screen recording or a desktop overlay. Capture a pose as a holographic card that anyone can tilt, flip and explore in a browser.
@@ -29,6 +29,8 @@ PhotoCut turns layered artwork into an avatar that mirrors your expressions and 
 
 ![Recording of pose capture, foil adjustment, tilt, flip, layer expansion and export to offline HTML](docs/images/holo-demo-en.webp)
 
+- **Try the updated A2O sample.** Choose A2O under Samples to see the nine-person group portrait in a silver and blue landscape frame. Select Flip to see the silver ring design on the back.
+- **Sign a card.** Hu Baobao, aespa and A2O each have a distinct handwritten signature. Select Signature at the top of the layer list. In the Front panel, edit the lettering, move or rotate it and choose Gold, Silver or Black. For other cards, select Add signature in the layer list.
 - **Start with an image.** Use Import to make a flat card from a photo, or supply the subject, background and outline separately. Full-canvas alignment keeps layers from the same canvas in register.
 - **Design both sides.** Adjust each layer’s position, scale and depth. Place text in front of or behind the subject. Match the frame to the artwork or import a transparent frame. Add separate artwork and text to the back.
 - **Control depth and reflections.** Parallax controls how far the layers shift relative to one another as the card tilts. Tune foil, sparkle and outline lighting. Zoom into the expanded layers to inspect edges.

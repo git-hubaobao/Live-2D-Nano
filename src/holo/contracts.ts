@@ -1,6 +1,8 @@
 import type { FrameStyle } from './assets/frameArt'
 
-export const layerRoles = ['back', 'background', 'middle', 'frame', 'subject', 'lineart', 'text'] as const
+export const layerRoles = ['back', 'background', 'middle', 'frame', 'subject', 'lineart', 'text', 'signature'] as const
+export const signatureColors = ['gold', 'silver', 'black'] as const
+export type SignatureColor = (typeof signatureColors)[number]
 export type LayerRole = (typeof layerRoles)[number]
 export type CardLayer = {
   id: string
@@ -14,6 +16,9 @@ export type CardLayer = {
   visible: boolean
   fit?: 'contain' | 'cover'
   frameStyle?: FrameStyle
+  signatureText?: string
+  signatureColor?: SignatureColor
+  rotation?: number
 }
 export type CardProjectV1 = {
   schemaVersion: 1
@@ -34,6 +39,17 @@ export type CardProjectV1 = {
   layers: CardLayer[]
   effects: { foil: number; sparkle: number; outline: number; parallax: number; bloom: number }
   assets: Record<string, { path: string; mime: string; width: number; height: number }>
+}
+// Signed projects carry the original ink mask and its editable appearance separately.
+export function validSignatureFields(layer: CardLayer) {
+  const { rotation, signatureColor, signatureText } = layer
+  if (layer.role !== 'signature')
+    return rotation === undefined && signatureColor === undefined && signatureText === undefined
+  return (
+    (rotation === undefined || (Number.isFinite(rotation) && Math.abs(rotation) <= 180)) &&
+    (signatureColor === undefined || signatureColors.includes(signatureColor)) &&
+    (signatureText === undefined || (typeof signatureText === 'string' && signatureText.length <= 4096))
+  )
 }
 // The reverse is painted on its own face. Front layers follow painter's order.
 export function orderedLayers(p: Pick<CardProjectV1, 'layers' | 'textPlane'>): CardLayer[] {
