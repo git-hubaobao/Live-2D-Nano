@@ -15,13 +15,9 @@ PhotoCut turns layered artwork into an avatar that mirrors your expressions and 
 
 ## Live2D avatars
 
-Switch between Hu Baobao, aespa and A2O in the upper left. The two new full-body chibi avatars are based on the central figures on the original cards, with 35 layers each.
+**Try expressions and motion.** Select EN in the toolbar, then select Hu Baobao in the upper left. Choose Cursor and move the pointer from side to side to guide the avatar’s gaze. Open Demo → Expressions and try Happy, Surprised and Wink. Then choose Motions → Tilt. This demo works without a camera.
 
-![aespa and A2O full-body avatars](docs/images/live-duo.webp)
-
-**Try expressions and motion.** Select EN in the toolbar. Choose Cursor and move the pointer from side to side to guide the avatar’s gaze. Open Demo → Expressions and try Happy, Surprised and Wink. Then choose Motions → Tilt. This demo works without a camera.
-
-![Recording of cursor tracking, expression changes and a head tilt in PhotoCut](docs/images/avatar-demo-en.webp)
+![Hu Baobao following the cursor, changing expressions and tilting to one side](docs/images/avatar-demo-en.webp)
 
 - **Build your avatar.** Choose Export → Import .zip / .psd to open a layered PSD or a PhotoCut rig bundle. Adjust layer order and opacity, calibrate facial landmarks and turn the head to check how the hair overlaps the face.
 - **Track expressions and speech.** In Mocap Pod, enable the camera and select Zero with a neutral expression. Adjust smoothing to reduce jitter and gain to change the range of movement. For lip sync alone, enable Mic without the camera.
@@ -33,8 +29,7 @@ Switch between Hu Baobao, aespa and A2O in the upper left. The two new full-body
 
 ![Recording of pose capture, foil adjustment, tilt, flip, layer expansion and export to offline HTML](docs/images/holo-demo-en.webp)
 
-- **Try the updated A2O sample.** Choose A2O under Samples to see the nine-person group portrait in a silver and blue landscape frame. Select Flip to see the silver ring design on the back.
-- **Sign a card.** Hu Baobao, aespa and A2O each have a distinct handwritten signature. Select Signature at the top of the layer list. In the Front panel, edit the lettering, move or rotate it and choose Gold, Silver or Black. For other cards, select Add signature in the layer list.
+- **Sign a card.** Open Hu Baobao under Samples and select Signature at the top of the layer list. In the Front panel, edit the lettering, move or rotate it and choose Gold, Silver or Black. To sign your own card, select Add signature in the layer list.
 - **Start with an image.** Use Import to make a flat card from a photo, or supply the subject, background and outline separately. Full-canvas alignment keeps layers from the same canvas in register.
 - **Design both sides.** Adjust each layer’s position, scale and depth. Place text in front of or behind the subject. Match the frame to the artwork or import a transparent frame. Add separate artwork and text to the back.
 - **Control depth and reflections.** Parallax controls how far the layers shift relative to one another as the card tilts. Tune foil, sparkle and outline lighting. Zoom into the expanded layers to inspect edges.
